@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use PromptIR in research, please cite this software."
+title: PromptIR
+type: software
+authors:
+  - family-names: Barrios
+    given-names: Eduardo J.
+repository-code: "https://github.com/edujbarrios/promptir"
+license: Apache-2.0
