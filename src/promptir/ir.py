@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from .semantic import SemanticAnalysis
+
 
 @dataclass(frozen=True)
 class Edit:
@@ -16,12 +18,13 @@ class Edit:
 
 @dataclass(frozen=True)
 class PromptIR:
-    """Lossless source plus candidate text; semantic fields are future work."""
+    """Lossless source, candidate text and optional source-grounded analysis."""
 
     source: str
     text: str
     protected_reason: str | None = None
     edits: tuple[Edit, ...] = ()
+    analysis: SemanticAnalysis | None = None
 
 
 @dataclass(frozen=True)

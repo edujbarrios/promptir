@@ -13,7 +13,7 @@
 
 Source -> frontend -> PromptIR -> passes -> acceptance gates -> result.
 
-The current IR represents source, candidate text, protection reason and edit history. A future version will introduce typed goals, constraints, entities, references, provenance and ambiguity without inventing user intent. Preserve offsets and source spans before adding semantic rewriting.
+The current IR represents source, candidate text, protection reason and edit history. The versioned evidence layer adds typed lexical cues with source spans and rule identifiers. Source offsets index Unicode code points, not bytes or UTF-16. Overlapping spans are allowed. The source analysis is immutable; candidate analysis is recomputed for the evidence-preservation gate. Future work resolves scope, typed goals, constraints, entities and references without inventing user intent.
 
 The frontend uses an intentionally restrictive prose whitelist and literal-keyword heuristics. It may miss implicit formatting requirements or abstain on harmless inputs. New passes must include adversarial regression examples. Third-party passes are trusted Python code, not sandboxed.
 

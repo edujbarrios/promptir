@@ -6,6 +6,7 @@ from typing import Literal, Sequence
 from .frontend import protection_reason
 from .ir import CompilationResult, Edit, PromptIR, Stats
 from .passes import NormalizeWhitespace, OptimizationPass, RemovePolitePrefix
+from .semantic import SemanticAnalysis, analyze, evidence_signature
 from .tokenization import TokenCounter
 
 Mode = Literal["conservative", "experimental"]
@@ -29,8 +30,11 @@ class Compiler:
             default.append(RemovePolitePrefix())
         self.passes = tuple(default if passes is None else passes)
 
+    def analyze(self, prompt: str) -> SemanticAnalysis:
+        return analyze(prompt)
+
     def parse(self, prompt: str) -> PromptIR:
-        return PromptIR(prompt, prompt, protection_reason(prompt))
+        return PromptIR(prompt, prompt, protection_reason(prompt), analysis=self.analyze(prompt))
 
     def optimize(self, ir: PromptIR) -> PromptIR:
         if ir.protected_reason is not None:
@@ -53,9 +57,11 @@ class Compiler:
             return False, "empty candidate"
         if len(after) >= len(before):
             return False, "no character reduction"
+        if evidence_signature(analyze(before)) != evidence_signature(analyze(after)):
+            return False, "detected linguistic evidence changed"
         if self.counter is not None and self.counter.count(after) > self.counter.count(before):
             return False, "token count increased"
-        return True, "size gate passed; semantic fidelity not independently verified"
+        return True, "size and evidence gates passed; semantic fidelity not independently verified"
 
     def compile(self, prompt: str) -> CompilationResult:
         ir = self.optimize(self.parse(prompt))
