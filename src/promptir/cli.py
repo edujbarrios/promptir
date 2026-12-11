@@ -20,11 +20,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                              default="conservative")
     compile_cmd.add_argument("--encoding", help="Explicit tiktoken encoding")
     compile_cmd.add_argument("--stats", action="store_true")
+    analyze_cmd = commands.add_parser("analyze", help="Inspect source-grounded evidence as JSON")
+    analyze_cmd.add_argument("file", nargs="?", default="-")
     args = parser.parse_args(argv)
     try:
         # Decode bytes directly: universal newline conversion would alter protected input.
         source = (sys.stdin.buffer.read() if args.file == "-"
                   else Path(args.file).read_bytes()).decode("utf-8")
+        if args.command == "analyze":
+            payload = json.dumps(asdict(Compiler().analyze(source)), ensure_ascii=False)
+            sys.stdout.buffer.write((payload + "\n").encode("utf-8"))
+            return 0
         counter = TiktokenCounter(args.encoding) if args.encoding else None
         result = Compiler(mode=args.mode, counter=counter).compile(source)
     except (OSError, UnicodeError, RuntimeError, ValueError) as exc:

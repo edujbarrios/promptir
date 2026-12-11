@@ -4,7 +4,7 @@
 
 PromptIR is local-first, model-agnostic infrastructure for transforming natural-language prompts into efficient instructions without sacrificing user intent. It is inspired by compiler architecture: a lossless frontend, an intermediate representation, composable optimization passes and measurable acceptance gates.
 
-**Status: pre-alpha (0.1.0.dev0).** This foundation implements conservative whitespace normalization and optional experimental removal of narrow polite prefixes. It does not yet correct spelling, extract intent, validate semantic equivalence, or perform general-purpose semantic compression. No quality, token savings, or latency improvements are claimed without benchmarks.
+**Status: pre-alpha (0.1.0.dev0).** This foundation implements conservative whitespace normalization and optional experimental removal of narrow polite prefixes. A versioned evidence layer detects explicit action, constraint, negation, literal, numeric and ambiguity cues in English and Spanish. It does not yet correct spelling, infer full intent, validate semantic equivalence, or perform general-purpose semantic compression. No quality, token savings, or latency improvements are claimed without benchmarks.
 
 ## Install from source
 
@@ -54,12 +54,26 @@ promptir compile prompt.txt --encoding cl100k_base --stats
 
 Optimized UTF-8 bytes go to stdout; optional JSON diagnostics go to stderr. No newline is appended. Multiline or unsupported syntax is preserved unchanged. The experimental mode removes a small set of polite prefixes and can alter tone: use explicitly.
 
+## Inspect semantic evidence
+
+```python
+analysis = Compiler().analyze("Resume el texto sin inventar datos.")
+for evidence in analysis.evidence:
+    print(evidence.kind, evidence.text, evidence.start, evidence.end)
+```
+
+```sh
+printf 'Summarize without speculation.' | promptir analyze
+```
+
+The versioned analysis contains exact source slices, Unicode code-point offsets, rule identifiers and partial coverage. Cues can overlap and may occur inside quotations or context rather than actionable instructions. Missing evidence does not establish safety. Analysis does not call an LLM or rewrite input. The original source analysis is available on `result.ir.analysis`.
+
 ## Design
 
 1. Preserve original text in an immutable IR.
 2. Abstain when literal formatting or unsupported syntax is detected.
 3. Apply independent optimization passes.
-4. Reject empty candidates, character growth and measured token growth.
+4. Reject empty candidates, character growth, changes to detected evidence and measured token growth.
 5. Return the result and an audit trail.
 
 These gates are not a proof of semantic equivalence. Natural language can encode meaning in whitespace, politeness and formatting. Do not treat this pre-alpha as a security boundary or use it to automatically rewrite sensitive instructions.
