@@ -16,12 +16,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     compile_cmd = commands.add_parser("compile", help="Compile a file or stdin")
     compile_cmd.add_argument("file", nargs="?", default="-")
-    compile_cmd.add_argument("--mode", choices=["conservative", "experimental", "language"],
-                             default="conservative")
+    compile_cmd.add_argument(
+        "--mode", choices=["conservative", "experimental", "language", "reconstruct"],
+        default="conservative",
+    )
     compile_cmd.add_argument("--encoding", help="Explicit tiktoken encoding")
     compile_cmd.add_argument("--stats", action="store_true")
     analyze_cmd = commands.add_parser("analyze", help="Inspect source-grounded evidence as JSON")
     analyze_cmd.add_argument("file", nargs="?", default="-")
+    validate_cmd = commands.add_parser("validate", help="Audit a candidate without rewriting")
+    validate_cmd.add_argument("file")
+    validate_cmd.add_argument("candidate")
+    validate_cmd.add_argument("--encoding")
     args = parser.parse_args(argv)
     try:
         # Decode bytes directly: universal newline conversion would alter protected input.
@@ -32,6 +38,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             sys.stdout.buffer.write((payload + "\n").encode("utf-8"))
             return 0
         counter = TiktokenCounter(args.encoding) if args.encoding else None
+        if args.command == "validate":
+            candidate = Path(args.candidate).read_bytes().decode("utf-8")
+            report = Compiler(counter=counter).validate(source, candidate)
+            payload = json.dumps(asdict(report), ensure_ascii=False)
+            sys.stdout.buffer.write((payload + "\n").encode("utf-8"))
+            return 1 if report.status == "rejected" else 0
         result = Compiler(mode=args.mode, counter=counter).compile(source)
     except (OSError, UnicodeError, RuntimeError, ValueError) as exc:
         print(f"promptir: {exc}", file=sys.stderr)

@@ -8,9 +8,11 @@ from .ir import CompilationResult, Edit, PromptIR, Stats
 from .language import CollapseRepeatedWords, CorrectCommonTypos
 from .passes import NormalizeWhitespace, OptimizationPass, RemovePolitePrefix
 from .semantic import SemanticAnalysis, analyze, evidence_signature
+from .structure import Reconstruction, RemoveDuplicateInstructions, reconstruct
 from .tokenization import TokenCounter
+from .validation import ValidationReport, validate
 
-Mode = Literal["conservative", "experimental", "language"]
+Mode = Literal["conservative", "experimental", "language", "reconstruct"]
 
 
 class Compiler:
@@ -23,7 +25,7 @@ class Compiler:
         counter: TokenCounter | None = None,
         passes: Sequence[OptimizationPass] | None = None,
     ) -> None:
-        if mode not in ("conservative", "experimental", "language"):
+        if mode not in ("conservative", "experimental", "language", "reconstruct"):
             raise ValueError(f"Unknown mode: {mode}")
         self.mode = mode
         self.counter = counter
@@ -32,10 +34,18 @@ class Compiler:
             default.append(RemovePolitePrefix())
         if mode == "language":
             default.extend([CorrectCommonTypos(), CollapseRepeatedWords()])
+        if mode == "reconstruct":
+            default.append(RemoveDuplicateInstructions())
         self.passes = tuple(default if passes is None else passes)
 
     def analyze(self, prompt: str) -> SemanticAnalysis:
         return analyze(prompt)
+
+    def validate(self, source: str, candidate: str) -> ValidationReport:
+        return validate(source, candidate, self.counter)
+
+    def reconstruct(self, prompt: str) -> Reconstruction:
+        return reconstruct(prompt)
 
     def parse(self, prompt: str) -> PromptIR:
         reason = (language_protection_reason(prompt) if self.mode == "language"
@@ -50,7 +60,10 @@ class Compiler:
             if candidate == ir.text:
                 continue
             lexical = self.mode == "language" and type(optimization) is CorrectCommonTypos
-            accepted, reason = self._accept(ir.text, candidate, lexical=lexical)
+            duplicate = (
+                self.mode == "reconstruct" and type(optimization) is RemoveDuplicateInstructions
+            )
+            accepted, reason = self._accept(ir.text, candidate, lexical=lexical, duplicate=duplicate)
             edit = Edit(optimization.name, accepted, reason, len(ir.text), len(candidate))
             ir = replace(
                 ir,
@@ -59,7 +72,9 @@ class Compiler:
             )
         return ir
 
-    def _accept(self, before: str, after: str, *, lexical: bool = False) -> tuple[bool, str]:
+    def _accept(
+        self, before: str, after: str, *, lexical: bool = False, duplicate: bool = False,
+    ) -> tuple[bool, str]:
         if not after.strip():
             return False, "empty candidate"
         if lexical:
@@ -67,10 +82,16 @@ class Compiler:
                 return False, "lexical growth budget exceeded"
         elif len(after) >= len(before):
             return False, "no character reduction"
-        if evidence_signature(analyze(before)) != evidence_signature(analyze(after)):
+        if duplicate:
+            projection = reconstruct(before)
+            if not projection.deletions or projection.candidate != after:
+                return False, "duplicate projection mismatch"
+        elif evidence_signature(analyze(before)) != evidence_signature(analyze(after)):
             return False, "detected linguistic evidence changed"
         if self.counter is not None and self.counter.count(after) > self.counter.count(before):
             return False, "token count increased"
+        if duplicate:
+            return True, "exact duplicate projection; semantics not verified"
         if lexical:
             return True, "lexical policy and evidence gates passed; semantics not verified"
         return True, "size and evidence gates passed; semantic fidelity not independently verified"
