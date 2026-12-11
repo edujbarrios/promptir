@@ -16,7 +16,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     compile_cmd = commands.add_parser("compile", help="Compile a file or stdin")
     compile_cmd.add_argument("file", nargs="?", default="-")
-    compile_cmd.add_argument("--mode", choices=["conservative", "experimental"],
+    compile_cmd.add_argument("--mode", choices=["conservative", "experimental", "language"],
                              default="conservative")
     compile_cmd.add_argument("--encoding", help="Explicit tiktoken encoding")
     compile_cmd.add_argument("--stats", action="store_true")

@@ -4,7 +4,7 @@
 
 PromptIR is local-first, model-agnostic infrastructure for transforming natural-language prompts into efficient instructions without sacrificing user intent. It is inspired by compiler architecture: a lossless frontend, an intermediate representation, composable optimization passes and measurable acceptance gates.
 
-**Status: pre-alpha (0.1.0.dev0).** This foundation implements conservative whitespace normalization and optional experimental removal of narrow polite prefixes. A versioned evidence layer detects explicit action, constraint, negation, literal, numeric and ambiguity cues in English and Spanish. It does not yet correct spelling, infer full intent, validate semantic equivalence, or perform general-purpose semantic compression. No quality, token savings, or latency improvements are claimed without benchmarks.
+**Status: pre-alpha (0.1.0.dev0).** This foundation implements conservative whitespace normalization and optional experimental removal of narrow polite prefixes. A versioned evidence layer detects explicit action, constraint, negation, literal, numeric and ambiguity cues in English and Spanish. An opt-in language mode applies a small curated typo lexicon and adjacent function-word deduplication to plain prose. It does not yet perform contextual spelling correction, infer full intent, validate semantic equivalence, or perform general-purpose semantic compression. No quality, token savings, or latency improvements are claimed without benchmarks.
 
 ## Install from source
 
@@ -52,7 +52,21 @@ printf '  Summarize   the text.  ' | promptir compile --stats
 promptir compile prompt.txt --encoding cl100k_base --stats
 ```
 
-Optimized UTF-8 bytes go to stdout; optional JSON diagnostics go to stderr. No newline is appended. Multiline or unsupported syntax is preserved unchanged. The experimental mode removes a small set of polite prefixes and can alter tone: use explicitly.
+Optimized UTF-8 bytes go to stdout; optional JSON diagnostics go to stderr. No newline is appended. Multiline input is preserved in conservative and experimental modes; language mode permits unindented plain prose while preserving line breaks. Unsupported syntax is preserved unchanged. The experimental mode removes a small set of polite prefixes and can alter tone: use explicitly.
+
+## Opt-in language mode
+
+```python
+compiler = Compiler(mode="language")
+result = compiler.compile("Explica la la estrucutra del proeycto.")
+assert result.prompt == "Explica la estructura del proyecto."
+```
+
+```sh
+printf 'Explain teh teh strucutre.' | promptir compile --mode language --stats
+```
+
+This mode is experimental in maturity: dictionary replacements are not contextual, repeated function words may be intentional, and the bilingual lexicon does not perform language identification. Unknown words and uppercase identifiers remain untouched by the spelling pass. The entire input is left unchanged when unsupported syntax, indentation or literal-formatting cues are detected. The typo pass can accept equal length or bounded character growth; an explicit tokenizer still rejects token growth. Do not use this mode for sensitive or exact wording.
 
 ## Inspect semantic evidence
 
@@ -73,7 +87,7 @@ The versioned analysis contains exact source slices, Unicode code-point offsets,
 1. Preserve original text in an immutable IR.
 2. Abstain when literal formatting or unsupported syntax is detected.
 3. Apply independent optimization passes.
-4. Reject empty candidates, character growth, changes to detected evidence and measured token growth.
+4. Reject empty candidates, changes to detected evidence and measured token growth. Ordinary passes must reduce characters; the opt-in spelling pass has a bounded character growth allowance.
 5. Return the result and an audit trail.
 
 These gates are not a proof of semantic equivalence. Natural language can encode meaning in whitespace, politeness and formatting. Do not treat this pre-alpha as a security boundary or use it to automatically rewrite sensitive instructions.

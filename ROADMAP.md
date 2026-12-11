@@ -7,7 +7,8 @@ The project prioritizes semantic fidelity, clarity, then compression.
 - [ ] Establish multilingual evaluation corpus and reproducible downstream quality baselines.
 - [x] Add versioned source-grounded evidence with action, constraint, negation, literal, quantity and ambiguity cues.
 - [ ] Resolve cue scope, semantic relations, actual goals and constraints, and calibrated abstention.
-- [ ] Implement spelling correction and redundancy detection behind experimental policies.
+- [x] Add opt-in curated typo correction and adjacent function-word deduplication.
+- [ ] Implement contextual spelling correction, instruction segmentation and semantic redundancy detection.
 - [ ] Evaluate local small-model rewriting, net cost, latency and semantic retention.
 - [ ] Compare against no-op, normalization and external compression baselines.
 - [ ] Decide native Rust scope based on profiling; add conformance tests.
