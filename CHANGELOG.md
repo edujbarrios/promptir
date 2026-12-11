@@ -9,3 +9,5 @@
 - Add versioned bilingual source-grounded evidence, `Compiler.analyze`, `promptir analyze`, and an ordered evidence-preservation gate.
 
 - Add opt-in language mode, curated bilingual lexical corrections, adjacent function-word deduplication, and an initial synthetic regression corpus.
+
+- Add source-span segmentation, opt-in exact adjacent instruction deduplication, deletion projections and independent candidate validation API/CLI.

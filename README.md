@@ -82,6 +82,26 @@ printf 'Summarize without speculation.' | promptir analyze
 
 The versioned analysis contains exact source slices, Unicode code-point offsets, rule identifiers and partial coverage. Cues can overlap and may occur inside quotations or context rather than actionable instructions. Missing evidence does not establish safety. Analysis does not call an LLM or rewrite input. The original source analysis is available on `result.ir.analysis`.
 
+## Reconstruction and candidate validation
+
+```python
+compiler = Compiler(mode="reconstruct")
+source = "Explain the topic. Explain the topic. Describe the result."
+result = compiler.compile(source)
+assert result.prompt == "Explain the topic. Describe the result."
+projection = compiler.reconstruct(source)
+print(projection.deletions)
+```
+
+Reconstruction is opt-in and separate from language mode. It only removes adjacent, exact duplicate goal-like sentences from narrowly recognized single-line prose. It preserves order and provides source offsets for deletions and retained copies. The projection is a proposal, not a guarantee of meaning or token savings; compilation additionally applies the token gate when configured. Repetition can be intentional even in the absence of recognized cues.
+
+```sh
+promptir compile prompt.txt --mode reconstruct --stats
+promptir validate original.txt candidate.txt
+```
+
+The independent candidate audit reports `unchanged`, `rejected` or `unverified`. Observable changes to protected input, evidence, empty candidates and measured token growth are rejection grounds. Passing these checks never establishes semantic equivalence. The CLI exits 1 on rejection, 0 otherwise, and 2 on input errors. Generic validation intentionally rejects evidence-changing duplicate removal; the dedicated compiler pass checks an exact deletion projection instead.
+
 ## Design
 
 1. Preserve original text in an immutable IR.

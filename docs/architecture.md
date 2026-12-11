@@ -28,3 +28,9 @@ Pre-alpha APIs may change. Document breaking changes, prefer additive IR evoluti
 ## Lexical policy
 
 Language mode is explicitly opt-in. It uses a finite bilingual dictionary and adjacent function-word collapse; no language detection or contextual spell correction is claimed. The frontend permits unindented plain multiline prose, preserving line separators, and rejects unsupported syntax or formatting cues. Only the exact built-in spelling pass in language mode may accept equal character length or growth bounded by max(2, floor(previous_length / 10)). All other passes retain the strict size gate. Token growth, when measured, and changed evidence remain grounds for rejection. The spelling allowance prioritizes clarity over character count without assuming semantic equivalence.
+
+## Reconstruction and validation
+
+The structural frontend exposes heuristic segments with Unicode offsets. The opt-in reconstruction mode removes adjacent exact duplicate goal-like sentences only in narrowly recognized single-line prose without detected non-goal evidence or repetition cues. It keeps original order and exposes deletion spans and retained copy spans. The compiler recomputes the exact deletion projection before accepting the dedicated pass; no other pass gets an evidence-change exemption. Token growth is still rejected when measured. Repeated instructions may have pragmatic meaning, so default behavior is unchanged.
+
+The independent candidate audit is intentionally stricter about evidence changes and returns unchanged, rejected or unverified. It is not a proof of semantic equivalence and never approves arbitrary rewrites. The structural projection is a proposal, not a token-aware compilation result.
