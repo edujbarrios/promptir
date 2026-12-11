@@ -7,3 +7,5 @@
 - Architecture and evaluation protocol.
 
 - Add versioned bilingual source-grounded evidence, `Compiler.analyze`, `promptir analyze`, and an ordered evidence-preservation gate.
+
+- Add opt-in language mode, curated bilingual lexical corrections, adjacent function-word deduplication, and an initial synthetic regression corpus.

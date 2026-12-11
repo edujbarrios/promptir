@@ -24,3 +24,7 @@ Keep provider adapters and model-backed analysis optional. A native Rust core sh
 ## Stability
 
 Pre-alpha APIs may change. Document breaking changes, prefer additive IR evolution, and stabilize public APIs only after evaluation. Avoid a premature plugin ABI.
+
+## Lexical policy
+
+Language mode is explicitly opt-in. It uses a finite bilingual dictionary and adjacent function-word collapse; no language detection or contextual spell correction is claimed. The frontend permits unindented plain multiline prose, preserving line separators, and rejects unsupported syntax or formatting cues. Only the exact built-in spelling pass in language mode may accept equal character length or growth bounded by max(2, floor(previous_length / 10)). All other passes retain the strict size gate. Token growth, when measured, and changed evidence remain grounds for rejection. The spelling allowance prioritizes clarity over character count without assuming semantic equivalence.

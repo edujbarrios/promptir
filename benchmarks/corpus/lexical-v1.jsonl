@@ -1,0 +1,24 @@
+{"id":"en-01","language":"en","source":"Explain teh teh strucutre.","expected":"Explain the structure."}
+{"id":"en-02","language":"en","source":"Write a documetn about an algoritm.","expected":"Write a document about an algorithm."}
+{"id":"en-03","language":"en","source":"Compare teh libary and and the output.","expected":"Compare the library and the output."}
+{"id":"en-04","language":"en","source":"Do not invent infomation.","expected":"Do not invent information."}
+{"id":"en-05","language":"en","source":"Use exactly  two spaces.","expected":"Use exactly  two spaces."}
+{"id":"en-06","language":"en","source":"Return \"teh teh\".","expected":"Return \"teh teh\"."}
+{"id":"en-07","language":"en","source":"Keep TEH unchanged.","expected":"Keep TEH unchanged."}
+{"id":"en-08","language":"en","source":"Explain teh topic.\r\nCompare teh output.","expected":"Explain the topic.\r\nCompare the output."}
+{"id":"en-09","language":"en","source":"Explain teh topic.\n  Compare teh output.","expected":"Explain teh topic.\n  Compare teh output."}
+{"id":"en-10","language":"en","source":"Explain the structure.","expected":"Explain the structure."}
+{"id":"en-11","language":"en","source":"Write 3 documetns.","expected":"Write 3 documetns."}
+{"id":"en-12","language":"en","source":"Explain https://example.com/teh.","expected":"Explain https://example.com/teh."}
+{"id":"es-01","language":"es","source":"Explica la la estrucutra del proeycto.","expected":"Explica la estructura del proyecto."}
+{"id":"es-02","language":"es","source":"Resume el documetno sin inventar inforamcion.","expected":"Resume el documento sin inventar informacion."}
+{"id":"es-03","language":"es","source":"Compara el el archvio y el ejemlpo.","expected":"Compara el archivo y el ejemplo."}
+{"id":"es-04","language":"es","source":"No cambies el formato del documetno.","expected":"No cambies el formato del documetno."}
+{"id":"es-05","language":"es","source":"Explica el documetno.\nResume la respuetsa.","expected":"Explica el documento.\nResume la respuesta."}
+{"id":"es-06","language":"es","source":"El usaurio quiere un proeycto open soruce en pytonh.","expected":"El usuario quiere un proyecto open source en python."}
+{"id":"es-07","language":"es","source":"No no cambies nada.","expected":"No no cambies nada."}
+{"id":"es-08","language":"es","source":"Escribe un ejemlpo: explica el desarollo.","expected":"Escribe un ejemplo: explica el desarrollo."}
+{"id":"es-09","language":"es","source":"Explica `proeycto`.","expected":"Explica `proeycto`."}
+{"id":"es-10","language":"es","source":"Resume el documento.","expected":"Resume el documento."}
+{"id":"es-11","language":"es","source":"Explica el desarrollo y la solución.","expected":"Explica el desarrollo y la solución."}
+{"id":"es-12","language":"es","source":"Devuelve literalmente el documetno.","expected":"Devuelve literalmente el documetno."}

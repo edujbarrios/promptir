@@ -3,13 +3,14 @@
 from dataclasses import replace
 from typing import Literal, Sequence
 
-from .frontend import protection_reason
+from .frontend import language_protection_reason, protection_reason
 from .ir import CompilationResult, Edit, PromptIR, Stats
+from .language import CollapseRepeatedWords, CorrectCommonTypos
 from .passes import NormalizeWhitespace, OptimizationPass, RemovePolitePrefix
 from .semantic import SemanticAnalysis, analyze, evidence_signature
 from .tokenization import TokenCounter
 
-Mode = Literal["conservative", "experimental"]
+Mode = Literal["conservative", "experimental", "language"]
 
 
 class Compiler:
@@ -22,19 +23,24 @@ class Compiler:
         counter: TokenCounter | None = None,
         passes: Sequence[OptimizationPass] | None = None,
     ) -> None:
-        if mode not in ("conservative", "experimental"):
+        if mode not in ("conservative", "experimental", "language"):
             raise ValueError(f"Unknown mode: {mode}")
+        self.mode = mode
         self.counter = counter
         default: list[OptimizationPass] = [NormalizeWhitespace()]
         if mode == "experimental":
             default.append(RemovePolitePrefix())
+        if mode == "language":
+            default.extend([CorrectCommonTypos(), CollapseRepeatedWords()])
         self.passes = tuple(default if passes is None else passes)
 
     def analyze(self, prompt: str) -> SemanticAnalysis:
         return analyze(prompt)
 
     def parse(self, prompt: str) -> PromptIR:
-        return PromptIR(prompt, prompt, protection_reason(prompt), analysis=self.analyze(prompt))
+        reason = (language_protection_reason(prompt) if self.mode == "language"
+                  else protection_reason(prompt))
+        return PromptIR(prompt, prompt, reason, analysis=self.analyze(prompt))
 
     def optimize(self, ir: PromptIR) -> PromptIR:
         if ir.protected_reason is not None:
@@ -43,7 +49,8 @@ class Compiler:
             candidate = optimization.apply(ir.text)
             if candidate == ir.text:
                 continue
-            accepted, reason = self._accept(ir.text, candidate)
+            lexical = self.mode == "language" and type(optimization) is CorrectCommonTypos
+            accepted, reason = self._accept(ir.text, candidate, lexical=lexical)
             edit = Edit(optimization.name, accepted, reason, len(ir.text), len(candidate))
             ir = replace(
                 ir,
@@ -52,15 +59,20 @@ class Compiler:
             )
         return ir
 
-    def _accept(self, before: str, after: str) -> tuple[bool, str]:
+    def _accept(self, before: str, after: str, *, lexical: bool = False) -> tuple[bool, str]:
         if not after.strip():
             return False, "empty candidate"
-        if len(after) >= len(before):
+        if lexical:
+            if len(after) > len(before) + max(2, len(before) // 10):
+                return False, "lexical growth budget exceeded"
+        elif len(after) >= len(before):
             return False, "no character reduction"
         if evidence_signature(analyze(before)) != evidence_signature(analyze(after)):
             return False, "detected linguistic evidence changed"
         if self.counter is not None and self.counter.count(after) > self.counter.count(before):
             return False, "token count increased"
+        if lexical:
+            return True, "lexical policy and evidence gates passed; semantics not verified"
         return True, "size and evidence gates passed; semantic fidelity not independently verified"
 
     def compile(self, prompt: str) -> CompilationResult:
