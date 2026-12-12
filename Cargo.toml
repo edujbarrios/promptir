@@ -22,3 +22,6 @@ tiktoken-rs = { version = "0.6", optional = true }
 [[bin]]
 name = "promptir"
 path = "src/main.rs"
+
+[dev-dependencies]
+tempfile = "3"

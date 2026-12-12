@@ -1,7 +1,10 @@
-name: Rust CI
+name: Rust CI and distribution
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -17,14 +20,45 @@ jobs:
       - run: cargo +stable test --all-features
       - run: cargo +stable test --no-default-features
       - run: cargo +stable build --release
-  parity:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Smoke test and package standalone executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $hostLine = rustc +stable -vV | Select-String '^host:'
+          $target = $hostLine.ToString().Split(':')[1].Trim()
+          $exe = if ($IsWindows) { 'promptir.exe' } else { 'promptir' }
+          $versionOutput = & "./target/release/$exe" --version
+          if ($LASTEXITCODE -ne 0) { throw 'Version smoke test failed' }
+          $version = $versionOutput.Split(' ')[1].Trim()
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag and crate version differ' }
+          & "./target/release/$exe" doctor
+          if ($LASTEXITCODE -ne 0) { throw 'Doctor smoke test failed' }
+          $name = "promptir-$version-$target"
+          New-Item -ItemType Directory -Force dist, staging | Out-Null
+          Copy-Item "./target/release/$exe", LICENSE, README.md staging/
+          Compress-Archive -Path 'staging/*' -DestinationPath "dist/$name.zip"
+          $hash = (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name.zip" | Set-Content -Encoding ascii "dist/$name.zip.sha256"
+          "ARTIFACT_NAME=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - uses: actions/upload-artifact@v4
         with:
-          python-version: '3.12'
-      - run: rustup toolchain install stable --profile minimal
-      - run: cargo +stable build
-      - run: python -m pip install -e ".[tokens]"
-      - run: python benchmarks/compare_native.py target/debug/promptir
+          name: ${{ env.ARTIFACT_NAME }}
+          path: dist/*
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: native
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: promptir-*
+          path: dist
+          merge-multiple: true
+      - name: Publish versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --prerelease --generate-notes

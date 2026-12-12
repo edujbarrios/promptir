@@ -12,7 +12,7 @@ mod tokenization;
 mod validation;
 
 pub use compiler::{Compiler, CompilationResult, Edit, Mode, OptimizationPass, PromptIr, Stats};
-pub use project::{build_project, init_project, ProjectConfig, ProjectReport};
+pub use project::{build_project, init_project, ProjectConfig, ProjectEntry, ProjectReport, PromptConfig};
 pub use intent::{inspect_intent, IntentReport, WordBound};
 pub use semantic::{analyze, Evidence, EvidenceKind, SemanticAnalysis};
 pub use structured::{compile_segments, Segment, SegmentKind, SegmentResult, StructuredResult};
