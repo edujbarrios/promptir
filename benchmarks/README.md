@@ -18,3 +18,19 @@ python benchmarks/evaluate_lexical.py --encoding cl100k_base
 ```
 
 Exact-match targets describe the untokenized policy; a named tokenizer can legitimately reject a target that increases tokens. Reports retain this distinction. Latency is local single-call timing, not an end-to-end LLM metric.
+
+## Synthetic regression matrix v1
+
+Run `python benchmarks/evaluate_matrix.py` for 1,000 deterministic cases
+(10 templates × 10 objects × 10 contexts), evaluated in all three modes.
+The no-op reference is the original source for character and token accounting.
+The script reports exact policy mismatches, protected inputs, rejected passes,
+changed prompts, character savings, candidate gate failures and local elapsed
+time. Add `--encoding cl100k_base` for named-encoding token accounting.
+The default untokenized run is a CI regression gate. A tokenizer may reject
+individual passes, so tokenized exact-match differences require inspection.
+
+This generated matrix is not a representative sample of real-world traffic,
+a held-out semantic evaluation or a downstream model benchmark. Its
+combinatorial variants are correlated and should not be treated as 1,000
+independent measurements of semantic quality.
