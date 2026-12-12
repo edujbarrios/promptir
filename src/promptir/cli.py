@@ -50,8 +50,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     for command in ("check", "select"):
         sub = commands.add_parser(command, help="Check or rank external candidates")
         sub.add_argument("source", type=Path)
-        sub.add_argument("candidate" if command == "check" else "candidates",
-                         type=Path, **({"nargs": "+"} if command == "select" else {}))
+        if command == "check":
+            sub.add_argument("candidate", type=Path)
+        else:
+            sub.add_argument("candidates", type=Path, nargs="+")
         sub.add_argument("--require", action="append", default=[], metavar="LITERAL")
         sub.add_argument("--encoding", required=command == "select")
         sub.add_argument("--max-tokens", type=int)

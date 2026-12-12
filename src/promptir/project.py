@@ -86,7 +86,7 @@ def build_project(path: str | Path = "promptir.toml") -> ProjectReport:
     if not isinstance(prompts, list) or not prompts:
         raise ValueError("Project requires at least one prompt")
     counter = TiktokenCounter(encoding) if isinstance(encoding, str) else None
-    compiler = Compiler(mode=cast(Mode, mode), counter=counter)
+    compiler = Compiler(mode=mode, counter=counter)
     entries: list[ProjectEntry] = []
     seen: set[Path] = set()
     for item in prompts:
@@ -115,12 +115,12 @@ def build_project(path: str | Path = "promptir.toml") -> ProjectReport:
         compilation = compiler.compile(source)
         checks = check_candidate(
             source, compilation.prompt, required_literals=cast(list[str], literals),
-            counter=counter, max_tokens=cast(int | None, budget),
+            counter=counter, max_tokens=budget,
         )
         intent = inspect_intent(source)
         passed = checks.checks_passed and not (fail and intent.possible_word_count_conflict)
         entries.append(ProjectEntry(name, compilation, checks, intent, passed))
     return ProjectReport(
-        1, cast(Mode, mode), encoding, cast(int | None, budget),
+        1, mode, encoding, budget,
         all(entry.passed for entry in entries), tuple(entries),
     )
