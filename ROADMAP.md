@@ -19,3 +19,7 @@ The project prioritizes semantic fidelity, clarity, then compression.
 - [ ] Establish package naming, releases, compatibility policy and contributor governance.
 
 Milestones are design goals, not delivery promises. No performance claim is accepted without reproducible evidence.
+
+- [x] Add an independent PyO3 extension with native compiler, batch API, candidate selection, intent and segment diagnostics.
+- [x] Add in-process benchmark harness comparing Python reference and native bindings.
+- [ ] Stabilize native binding API and decide how to migrate legacy Python callers.
