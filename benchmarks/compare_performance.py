@@ -8,9 +8,9 @@ import sys
 from time import perf_counter
 
 import promptir_native
-from promptir import Compiler, TiktokenCounter
-
 from evaluate_matrix import MODES, cases
+
+from promptir import Compiler, TiktokenCounter
 
 
 def sample(operation, repeats):
