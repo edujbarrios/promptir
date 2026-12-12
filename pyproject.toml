@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "promptir"
+version = "0.1.0a2"
+description = "Local-first compiler infrastructure for natural-language prompts"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{name = "Eduardo J. Barrios"}]
+dependencies = ["tomli>=2,<3"]
+keywords = ["llm", "compiler", "prompt", "nlp", "tokenization"]
+classifiers = ["Development Status :: 2 - Pre-Alpha", "Programming Language :: Python :: 3", "Typing :: Typed"]
+
+[project.optional-dependencies]
+tokens = ["tiktoken>=0.8,<1"]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1", "mypy>=1.13,<2", "build>=1.2,<2"]
+
+[project.scripts]
+promptir = "promptir.cli:main"
+
+[project.urls]
+Repository = "https://github.com/edujbarrios/promptir"
+Issues = "https://github.com/edujbarrios/promptir/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/promptir"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/promptir"]

@@ -1,18 +1,17 @@
 # Changelog
 
-## Unreleased — 0.1.0-alpha.2
+## 0.1.0a2
 
-- Retire the duplicate Python implementation and bindings from active development.
-- Add native project configuration, initialization, read-only build reports,
-  token and literal policy, and optional conflict enforcement.
-- Add standalone `doctor` and external candidate `select` commands.
-- Build portable executable ZIP archives and SHA-256 checksums in CI; configure
-  tag-triggered prerelease publishing.
-- Preserve native lexical and 1,000-case bilingual regression suites; add
-  project and CLI integration tests and a native benchmark.
+- Return to a single Python implementation and editable pip installation.
+- Preserve the compiler, bilingual analysis, candidate checks and selection,
+  explicit segmentation, token budgets and advisory intent diagnostics.
+- Port the read-only TOML project workflow and extended CLI to Python.
+- Add ordered batch compilation and project/CLI regression tests.
+- Remove Rust crate, native bindings and distribution workflows from the
+  active tree; history remains intact.
+- Keep optional named tokenization and restore Python package CI.
 
-## 0.1.0-alpha.1 (development)
+## Earlier pre-alpha revisions
 
-- Rust compiler, CLI, optional BPE, bilingual analysis, candidate validation and
-  selection, structured segments, advisory intent checks and regression tests.
-- Earlier Python implementations and binding experiments are retained in Git history.
+The original Python compiler and Rust migration experiments are available
+in Git history. The current API is pre-alpha and may change.

@@ -1,215 +1,181 @@
 # PromptIR
 
-**A standalone, local-first compiler and validator for human intent.**
+**A local-first Python compiler and validator for natural-language prompts.**
 
-PromptIR is local-first, model-agnostic infrastructure for checking and
-transforming natural-language prompts. It preserves the original source,
-records accepted and rejected passes, and exposes lexical evidence and explicit
-token budgets. It does not infer full intent or guarantee semantic equivalence.
+PromptIR conservatively transforms prompts, preserves their original text,
+records accepted and rejected edits, and exposes source-grounded linguistic
+evidence. It is an auditable component for applications, agents and RAG
+pipelines, not a model or a guarantee of semantic equivalence.
 
-**Status: pre-alpha.** PromptIR is written entirely in Rust and distributed as
-a native command-line application and Rust crate. No Python, Node.js, model
-API, or runtime service is required. Lexical checks are not a proof of semantic
-equivalence.
+Status: **pre-alpha**. Python 3.10+; no Rust, Cargo, native extension build,
+model API, or external runtime service is required by PromptIR itself.
 
 ## Install
 
-### Standalone executable (no Rust toolchain required)
-
-The distribution workflow builds ZIP archives for its Linux, Windows and macOS
-runner targets. Download the matching OS and architecture archive and its
-SHA-256 checksum from [Releases](https://github.com/edujbarrios/promptir/releases)
-when a version has been published, or from the successful
-[Actions run](https://github.com/edujbarrios/promptir/actions) artifacts
-(GitHub sign-in may be required; artifacts expire). Unzip the archive first
-if the Actions download contains an inner ZIP.
-
-Verify the archive against the adjacent checksum before extracting it. On Linux
-use `sha256sum -c promptir-<version>-<target>.zip.sha256`; on macOS use
-`shasum -a 256 -c promptir-<version>-<target>.zip.sha256`; on Windows use
-`Get-FileHash .\promptir-<version>-<target>.zip -Algorithm SHA256` and compare
-its hash with the checksum file. Checksums are integrity checks, not signatures.
-
-On Linux/macOS, from the extracted directory:
-
 ```sh
-mkdir -p "$HOME/.local/bin"
-install -m 755 promptir "$HOME/.local/bin/promptir"
-export PATH="$HOME/.local/bin:$PATH"
+git clone https://github.com/edujbarrios/promptir.git
+cd promptir
+python -m pip install -e .
 promptir doctor
 ```
 
-Add the PATH setting to your shell configuration for subsequent sessions.
-Linux binaries currently target the runner's GNU/Linux architecture and
-require a compatible system C library; macOS targets require a compatible OS.
-No universal, musl, MSI or notarized package is promised.
-
-On Windows (PowerShell), from the extracted directory:
-
-```powershell
-$dir = Join-Path $HOME ".promptir\bin"
-New-Item -ItemType Directory -Force $dir | Out-Null
-Copy-Item .\promptir.exe (Join-Path $dir "promptir.exe")
-$env:Path = "$dir;$env:Path"
-promptir doctor
-```
-
-Add that directory to your user PATH to make it permanent. No administrator
-privileges are needed for these per-user installs.
-
-### Build from source
-
-With current stable Rust installed:
+This editable installation provides the Python library and the `promptir`
+terminal command. A virtual environment is recommended. The package uses
+`tomli` for TOML project files. For optional exact token counts:
 
 ```sh
-cargo install --git https://github.com/edujbarrios/promptir.git --branch main
-promptir --version
+python -m pip install -e ".[tokens]"
 ```
 
-The crate is not published to crates.io. To build without optional BPE support,
-add `--no-default-features`. Source installation requires a Rust toolchain
-and dependencies; the prebuilt executable does not.
+The token extra uses tiktoken, which may fetch encoding tables on first use
+if they are not cached. It never sends prompts to a model. The project is
+not published to PyPI; use the repository installation above.
+
+## Python API
+
+```python
+from promptir import Compiler
+
+compiler = Compiler(mode="language")
+result = compiler.compile("Explica la la estrucutra del proeycto.")
+print(result.prompt)
+print(result.ir.edits)
+print(result.stats)
+
+results = compiler.compile_many([
+    "  Summarize   this. ",
+    "Resume el documento.",
+])
+```
+
+Use the default conservative mode for whitespace changes in plain prose.
+Experimental mode additionally removes a limited set of polite prefixes;
+language mode opts into a small bilingual typo lexicon and adjacent function
+word cleanup. Unsupported syntax and likely formatting requirements are
+protected. All modes preserve the original source and record accepted and
+rejected edits. Custom passes can be supplied through `Compiler(passes=...)`.
+
+### Check and select candidates
+
+```python
+from promptir import TiktokenCounter, check_candidate, select_candidate
+
+counter = TiktokenCounter("cl100k_base")
+source = "Summarize the long report without speculation."
+report = check_candidate(
+    source, "Summarize report.",
+    required_literals=["report"],
+)
+assert not report.checks_passed
+
+selection = select_candidate(
+    source,
+    ["Summarize report.", "Summarize report without speculation."],
+    counter=counter,
+    required_literals=["report"],
+    max_tokens=20,
+)
+print(selection.prompt)
+print(selection.selected_report.issues)
+```
+
+The validator checks ordered lexical evidence, exact literal occurrence
+counts, empty candidates, token growth and optional absolute budgets.
+Selection prefers the smallest passing candidate and preserves the source on
+ties or failure. Inspect its report: the original can exceed the requested
+budget. Passing observable checks is not proof of semantic equivalence.
+
+### Structured data and intent
+
+```python
+from promptir import Segment, compile_segments, inspect_intent
+
+result = compile_segments([
+    Segment("instruction", "  Summarize   this. "),
+    Segment("data", "Raw  report\n  with indentation."),
+])
+assert result.output[0].text == "Summarize this."
+assert result.output[1].text == "Raw  report\n  with indentation."
+
+intent = inspect_intent("Write at least 100 words and at most 50 words.")
+assert intent.possible_word_count_conflict
+```
+
+Segments preserve data and boundaries; they are not a prompt-injection
+defense. Word-count conflicts are advisory because scope and quotations are
+not resolved. The caller controls message serialization and roles.
 
 ## CLI
 
 ```sh
-printf '  Summarize   the report.  ' | promptir compile --stats
-printf 'Explain teh teh strucutre.' | promptir compile --mode language
+promptir --version
+promptir doctor
+promptir compile prompt.txt --mode language --stats
 promptir analyze prompt.txt
 promptir intent prompt.txt
 promptir check original.txt candidate.txt --require ACME
-promptir check original.txt candidate.txt --encoding cl100k_base --max-tokens 500
-promptir select original.txt candidate1.txt candidate2.txt --encoding cl100k_base
-promptir doctor
+promptir select original.txt a.txt b.txt --encoding cl100k_base
 ```
 
-Compile emits UTF-8 prompt bytes to stdout without appending a newline; stats
-go to stderr. Analyze, intent and check emit JSON. Check exits 0 when checks
-pass, 1 when checks fail and 2 for invalid inputs or configuration. The
-tokenizer is explicitly selected; prompt-text counts exclude chat framing,
-outputs and reasoning tokens. Without an encoding, counts are unknown.
+Compile, analyze and intent also accept UTF-8 stdin. Compile emits the
+result without adding a newline; stats go to stderr. Diagnostic commands
+emit JSON. Exit 0 means success, 1 means checks failed, 2 means invalid
+configuration or input. Token counts exclude chat framing and outputs.
 
 ## Project workflow
 
-Create a directory for your prompts and initialize a project:
-
 ```sh
-mkdir prompts
-cd prompts
 promptir init
-printf '  Summarize   the report.  ' > prompt.txt
+# Create prompt.txt, then:
 promptir build
 ```
 
-The generated `promptir.toml` can be edited to define shared policy:
+Edit the generated `promptir.toml` to configure multiple files:
 
 ```toml
 version = 1
 mode = "conservative"
-encoding = "cl100k_base"
-max_tokens = 500
+# encoding = "cl100k_base"
+# max_tokens = 500
 fail_on_conflicts = true
 
 [[prompts]]
 path = "prompt.txt"
 required_literals = ["report"]
-
-[[prompts]]
-path = "review.txt"
-required_literals = []
 ```
 
-Create the listed files, then use `promptir build` (or
-`promptir build path/to/promptir.toml`). The output is a versioned JSON report
-with per-file compiled text, source, edits, token counts, literal checks and
-intent warnings. To save it, use `promptir build > report.json`. The report
-contains the original prompts; do not publish it if they are private.
-Exit status 0 means all configured observable checks passed, 1 means checks
-failed, and 2 means invalid configuration or input. Paths are explicit,
-relative to the project file, and checked to remain within its directory.
-Build does not modify input files. Init refuses to overwrite a config.
-An invalid candidate is reported as failed, not silently treated as valid.
-The conflict policy is advisory by default and becomes a failing check only
-when explicitly enabled. Token limits require a named encoding.
+`promptir build` emits a versioned JSON report containing original and
+compiled text, edits, checks and conflict diagnostics. It never overwrites
+prompt files; init refuses to overwrite an existing configuration.
+All file paths must remain inside the project directory, including after
+symlink resolution. Reports contain source text; keep private reports private.
+Token budgets require an explicit encoding and the optional token extra.
 
-## Rust API
-
-```rust
-use promptir::{Compiler, Mode, Segment, SegmentKind, compile_segments, inspect_intent};
-
-let compiler = Compiler::new(Mode::Conservative);
-let result = compiler.compile("  Summarize   the text.  ");
-assert_eq!(result.prompt(), "Summarize the text.");
-assert_eq!(result.ir.source, "  Summarize   the text.  ");
-
-let segments = [
-    Segment::new(SegmentKind::Instruction, "  Summarize   this. "),
-    Segment::new(SegmentKind::Data, "Raw  data"),
-];
-let result = compile_segments(&segments, &compiler);
-assert_eq!(result.output().nth(1).unwrap().text, "Raw  data");
-assert!(inspect_intent("Write at least 100 words and at most 50 words.")
-    .possible_word_count_conflict);
-```
-
-### Check and select external candidates
-
-```rust
-use promptir::{check_candidate, select_candidate, TiktokenCounter};
-
-let counter = TiktokenCounter::new("cl100k_base").unwrap();
-let report = check_candidate(
-    "Summarize the report for ACME without speculation.",
-    "Summarize the report for ACME.",
-    &["ACME"], Some(&counter), None,
-).unwrap();
-assert!(!report.checks_passed());
-
-let selection = select_candidate(
-    "Summarize the long report without speculation.",
-    &["Summarize report.", "Summarize report without speculation."],
-    &counter, &["report"], None,
-).unwrap();
-println!("{}", selection.prompt);
-```
-
-The checker rejects empty candidates, changed ordered evidence, changed counts
-of caller-protected literal substrings, token growth and optional budget
-violations. Selection prefers strictly smaller checked candidates and falls
-back to the original, even when the budget is infeasible. Inspect the selected
-report. These checks are **not a proof of semantic equivalence** or a security
-boundary. Segment labels do not prevent prompt injection, and word-bound
-conflicts are advisory because scope and quotations are not resolved.
-
-## Modes and limitations
-
-- Conservative: ASCII-space normalization in plain single-line prose.
-- Experimental: additionally removes a narrow set of polite prefixes.
-- Language: opt-in bilingual curated typo correction and adjacent function-word
-  collapse; not contextual or general-purpose spelling correction.
-
-All modes abstain on unsupported syntax and likely formatting requirements.
-Rust uses Unicode scalar offsets and regex Unicode tables. The regression
-corpus is not an exhaustive proof of equivalence.
+The equivalent Python API is `init_project(path)` and
+`build_project(path)`, returning a typed, immutable report.
 
 ## Development
 
 ```sh
-cargo test --all-features
-cargo test --no-default-features
-cargo build --release
-cargo run --release --example benchmark
+python -m pip install -e ".[dev,tokens]"
+python -m pytest
+ruff check .
+mypy
+python -m build
+python benchmarks/evaluate_matrix.py
+python benchmarks/evaluate_lexical.py
 ```
 
-The native tests include the 1,000-case bilingual synthetic regression matrix
-and the 24-case lexical corpus. See [architecture](docs/architecture.md),
-[roadmap](ROADMAP.md), [evaluation protocol](benchmarks/README.md) and
-[distribution guide](docs/distribution.md).
+CI verifies editable installation, unit tests, the 1,000-case bilingual
+synthetic regression matrix, typing, linting and package build across
+Windows, Linux and macOS. These tests are not a downstream quality benchmark
+or proof of real-world token savings.
 
-Previous implementations and bindings are preserved in Git history at
-[the pre-standalone revision](https://github.com/edujbarrios/promptir/tree/e2adde87a59e577215618cf9d3242914e050edce).
-They are no longer part of the active source tree or CI.
+See [architecture](docs/architecture.md), [roadmap](ROADMAP.md) and
+[evaluation protocol](benchmarks/README.md).
 
-## License
+Earlier Rust experiments and bindings remain available in Git history
+([standalone revision](https://github.com/edujbarrios/promptir/tree/166facdfa3c9bfd02b5e7c2945f2275c9918baec)).
+They are not part of the current package or development workflow.
 
 Apache License 2.0. See [LICENSE](LICENSE).

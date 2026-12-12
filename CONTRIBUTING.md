@@ -1,14 +1,18 @@
 # Contributing
 
-Create a branch and open a pull request. Discuss significant changes to IR, public API, semantics or dependencies in an issue before implementation.
+PromptIR is a pure Python project (Python 3.10+). Install from a local checkout:
 
 ```sh
-cargo test --all-features
-cargo test --no-default-features
-cargo build --release
-cargo run --release --example benchmark
+python -m pip install -e ".[dev,tokens]"
+python -m pytest
+ruff check .
+mypy
+python -m build
+python benchmarks/evaluate_matrix.py
 ```
 
-Add regression tests for new passes, including negation, exact literals, multilingual inputs and unchanged outputs. Do not commit private prompts or credentials. Use synthetic or appropriately licensed evaluation data. Include failure cases and baseline comparisons in performance reports.
-
-Keep dependencies optional when possible, code reviewable and public behavior documented. Contributions are licensed under Apache-2.0.
+Add regression tests for changed behavior, preserve original source and Unicode
+offsets, and document the limitations of lexical heuristics. Avoid claims of
+semantic equivalence or production savings without downstream evidence.
+Keep core code local and deterministic. Do not add a separate runtime or native
+toolchain. The optional tokenizer is explicitly configured by callers.
