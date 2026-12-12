@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{name = "Eduardo J. Barrios"}]
-dependencies = ["tomli>=2,<3; python_version < '3.11'"]
+dependencies = ["tomli>=2,<3"]
 keywords = ["llm", "compiler", "prompt", "nlp", "tokenization"]
 classifiers = ["Development Status :: 2 - Pre-Alpha", "Programming Language :: Python :: 3", "Typing :: Typed"]
 

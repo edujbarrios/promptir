@@ -1,9 +1,10 @@
 """Versioned project configuration and read-only compilation."""
 
-import sys
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 from typing import cast
+
+import tomli
 
 from .compiler import Compiler, Mode
 from .intent import IntentReport, inspect_intent
@@ -11,10 +12,6 @@ from .ir import CompilationResult
 from .tokenization import TiktokenCounter
 from .validation import CandidateReport, check_candidate
 
-if sys.version_info >= (3, 11):
-    import tomllib
-else:
-    import tomli as tomllib
 
 _TEMPLATE = """# PromptIR project
 version = 1
@@ -67,7 +64,7 @@ def build_project(path: str | Path = "promptir.toml") -> ProjectReport:
     """
     config_file = Path(path).resolve(strict=True)
     root = config_file.parent
-    data: dict[str, object] = tomllib.loads(config_file.read_bytes().decode("utf-8"))
+    data: dict[str, object] = tomli.loads(config_file.read_bytes().decode("utf-8"))
     _unknown(data, {"version", "mode", "encoding", "max_tokens", "fail_on_conflicts", "prompts"})
     version = data.get("version")
     if type(version) is not int or version != 1:
@@ -79,7 +76,7 @@ def build_project(path: str | Path = "promptir.toml") -> ProjectReport:
     if encoding is not None and (not isinstance(encoding, str) or not encoding):
         raise ValueError("encoding must be a non-empty string")
     budget = data.get("max_tokens")
-    if budget is not None and (type(budget) is not int or cast(int, budget) < 0):
+    if budget is not None and (type(budget) is not int or budget < 0):
         raise ValueError("max_tokens must be a non-negative integer")
     if budget is not None and encoding is None:
         raise ValueError("max_tokens requires encoding")

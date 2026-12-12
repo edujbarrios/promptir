@@ -89,3 +89,9 @@ class Compiler:
                 self.counter.name if self.counter else None,
             ),
         )
+
+    def compile_many(self, prompts: Sequence[str]) -> tuple[CompilationResult, ...]:
+        """Compile a batch in order, reusing this compiler and its counter."""
+        if isinstance(prompts, str):
+            raise ValueError("prompts must be a sequence of strings, not a string")
+        return tuple(self.compile(prompt) for prompt in prompts)
