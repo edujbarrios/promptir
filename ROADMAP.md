@@ -1,24 +1,27 @@
 # Roadmap
 
-PromptIR is a standalone Rust tool. Priorities: semantic fidelity, clarity,
-then compression.
+PromptIR is pre-alpha and Python-first. Keep one implementation and use
+editable pip installation while the API evolves.
 
-- [x] Lossless source IR, pass pipeline, conservative abstention and audit trail.
-- [x] Native Rust library, CLI and optional explicit BPE token accounting.
-- [x] External candidate checks, caller-protected literal counts and token budgets.
-- [x] Candidate selection with original fallback and diagnostics.
-- [x] Instruction/data segments and advisory word-count conflict detection.
-- [x] Versioned bilingual evidence and opt-in curated lexical corrections.
-- [x] Native synthetic 1,000-case bilingual matrix and 24-case lexical corpus.
-- [x] Rust-only source tree, native project configuration and build reports.
-- [x] Distribution workflow for portable archives and checksums.
-- [ ] Publish a tagged pre-release and verify downloaded archives on clean machines.
-- [ ] Extend project-level validation, structured intent and safe contextual rewriting.
-- [ ] Resolve cue scope, semantic relations and calibrated abstention.
-- [ ] Establish multilingual held-out corpus and downstream quality baselines.
-- [ ] Evaluate compression against external tools and real workloads.
-- [ ] Stabilize the Rust API, project schema and distribution compatibility.
-- [ ] Evaluate OS-native installers and package manager integration.
+## Implemented
 
-Milestones are design goals, not delivery promises. No performance or semantic
-claim is accepted without reproducible evidence.
+- Conservative source-preserving compiler with auditable passes.
+- Bilingual lexical evidence and opt-in typo correction.
+- Candidate validation, literal protection, token budgets and selection.
+- Explicit instruction/data segments and advisory numeric conflicts.
+- Ordered batch compilation and versioned read-only project builds.
+- CLI with compile, analyze, intent, check, select, init, build and doctor.
+- Synthetic bilingual regression matrix and cross-platform Python CI.
+
+## Next
+
+- Expand independently authored multilingual and adversarial evaluation cases.
+- Improve context-sensitive detection of obligations, negation, scope and entities.
+- Introduce cautious, opt-in semantic compression with held-out evaluation.
+- Measure real-world downstream quality, latency, memory and token savings.
+- Improve integration examples for agents, RAG and model-independent applications.
+- Stabilize API and report schemas before any registry publication.
+
+Native Rust and binding experiments are archived in Git history. Do not
+maintain separate language implementations unless a future decision explicitly
+changes project scope. No current PyPI publication is planned.
