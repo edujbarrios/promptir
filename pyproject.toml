@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "promptir"
-version = "0.1.0a2"
+version = "0.1.0a3"
 description = "Local-first compiler infrastructure for natural-language prompts"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,11 +13,24 @@ license-files = ["LICENSE"]
 authors = [{name = "Eduardo J. Barrios"}]
 dependencies = ["tomli>=2,<3"]
 keywords = ["llm", "compiler", "prompt", "nlp", "tokenization"]
-classifiers = ["Development Status :: 2 - Pre-Alpha", "Programming Language :: Python :: 3", "Typing :: Typed"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
 
 [project.optional-dependencies]
 tokens = ["tiktoken>=0.8,<1"]
-dev = ["pytest>=8,<10", "ruff>=0.9,<1", "mypy>=1.13,<2", "build>=1.2,<2"]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1", "mypy>=1.13,<2", "build>=1.2,<2", "twine>=6,<7", "pytest-cov>=6,<8"]
 
 [project.scripts]
 promptir = "promptir.cli:main"

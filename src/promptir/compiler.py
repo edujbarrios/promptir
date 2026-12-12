@@ -22,9 +22,15 @@ class Compiler:
         mode: Mode = "conservative",
         counter: TokenCounter | None = None,
         passes: Sequence[OptimizationPass] | None = None,
+        required_literals: Sequence[str] = (),
     ) -> None:
         if mode not in ("conservative", "experimental", "language"):
             raise ValueError(f"Unknown mode: {mode}")
+        if isinstance(required_literals, str) or any(
+            not isinstance(item, str) or not item for item in required_literals
+        ):
+            raise ValueError("required_literals must contain non-empty strings")
+        self.required_literals = tuple(required_literals)
         self.mode = mode
         self.counter = counter
         default: list[OptimizationPass] = [NormalizeWhitespace()]
@@ -38,6 +44,8 @@ class Compiler:
         return analyze(prompt)
 
     def parse(self, prompt: str) -> PromptIR:
+        if any(literal not in prompt for literal in self.required_literals):
+            raise ValueError("A required literal is absent from the source")
         reason = (language_protection_reason(prompt) if self.mode == "language"
                   else protection_reason(prompt))
         return PromptIR(prompt, prompt, reason, analysis=self.analyze(prompt))
@@ -67,6 +75,9 @@ class Compiler:
                 return False, "lexical growth budget exceeded"
         elif len(after) >= len(before):
             return False, "no character reduction"
+        if any(before.count(literal) != after.count(literal)
+               for literal in self.required_literals):
+            return False, "required literal count changed"
         if evidence_signature(analyze(before)) != evidence_signature(analyze(after)):
             return False, "detected linguistic evidence changed"
         if self.counter is not None and self.counter.count(after) > self.counter.count(before):
@@ -77,8 +88,8 @@ class Compiler:
 
     def compile(self, prompt: str) -> CompilationResult:
         ir = self.optimize(self.parse(prompt))
-        original_tokens = self.counter.count(prompt) if self.counter else None
-        compiled_tokens = self.counter.count(ir.text) if self.counter else None
+        original_tokens = self.counter.count(prompt) if self.counter is not None else None
+        compiled_tokens = self.counter.count(ir.text) if self.counter is not None else None
         return CompilationResult(
             ir,
             Stats(
@@ -86,7 +97,7 @@ class Compiler:
                 len(ir.text),
                 original_tokens,
                 compiled_tokens,
-                self.counter.name if self.counter else None,
+                self.counter.name if self.counter is not None else None,
             ),
         )
 
