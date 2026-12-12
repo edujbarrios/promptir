@@ -39,7 +39,12 @@ promptir = "promptir.cli:main"
 Repository = "https://github.com/edujbarrios/promptir"
 Issues = "https://github.com/edujbarrios/promptir/issues"
 
+# Use metadata 2.4 until all release validation tools support 2.5.
+[tool.hatch.build.targets.sdist]
+core-metadata-version = "2.4"
+
 [tool.hatch.build.targets.wheel]
+core-metadata-version = "2.4"
 packages = ["src/promptir"]
 
 [tool.pytest.ini_options]
