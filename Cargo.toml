@@ -1,0 +1,23 @@
+[package]
+name = "promptir"
+version = "0.1.0-alpha.1"
+edition = "2021"
+rust-version = "1.80"
+description = "Local-first compiler infrastructure for natural-language prompts"
+license = "Apache-2.0"
+repository = "https://github.com/edujbarrios/promptir"
+
+[features]
+default = ["tokens"]
+tokens = ["dep:tiktoken-rs"]
+
+[dependencies]
+regex = "1.11"
+fancy-regex = "0.14"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tiktoken-rs = { version = "0.6", optional = true }
+
+[[bin]]
+name = "promptir"
+path = "src/main.rs"
