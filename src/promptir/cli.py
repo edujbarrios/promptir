@@ -32,17 +32,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "check":
-            report = check_candidate(
+            candidate_report = check_candidate(
                 args.source.read_bytes().decode("utf-8"),
                 args.candidate.read_bytes().decode("utf-8"),
                 required_literals=args.require,
                 counter=TiktokenCounter(args.encoding) if args.encoding else None,
                 max_tokens=args.max_tokens,
             )
-            payload = asdict(report)
-            payload["checks_passed"] = report.checks_passed
-            sys.stdout.buffer.write((json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8"))
-            return 0 if report.checks_passed else 1
+            check_payload = asdict(candidate_report)
+            check_payload["checks_passed"] = candidate_report.checks_passed
+            sys.stdout.buffer.write(
+                (json.dumps(check_payload, ensure_ascii=False) + "\n").encode("utf-8")
+            )
+            return 0 if candidate_report.checks_passed else 1
         # Decode bytes directly: universal newline conversion would alter protected input.
         source = (sys.stdin.buffer.read() if args.file == "-"
                   else Path(args.file).read_bytes()).decode("utf-8")
