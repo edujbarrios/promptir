@@ -1,0 +1,24 @@
+{"id":"template","source":"Use {{ customer_id }} to retrieve the record.","candidate":"Use {{ order_id }} to retrieve the record.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"shell-variable","source":"Read ${HOME} before startup.","candidate":"Read ${PATH} before startup.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"single-quote","source":"Return 'approved' verbatim.","candidate":"Return 'rejected' verbatim.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"identifier","source":"Use ACME-API for the request.","candidate":"Use ACME-DB for the request.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"unit","source":"Wait 5 minutes.","candidate":"Wait 5 seconds.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"currency","source":"Budget: 500 EUR.","candidate":"Budget: 500 USD.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"comparator","source":"Include scores >= 80.","candidate":"Include scores <= 80.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"conditional-en","source":"Write only if data exists.","candidate":"Write only unless data exists.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"conditional-es","source":"Resume salvo que falten datos.","candidate":"Resume si faltan datos.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"temporal","source":"Send before noon.","candidate":"Send after noon.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"recipient","source":"Send to ops@example.org.","candidate":"Send to sales@example.org.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"negation-es","source":"Resume sin inventar datos.","candidate":"Resume inventando datos.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"quantity","source":"Write exactly 12 words.","candidate":"Write exactly 21 words.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"goal-order","source":"Translate and summarize.","candidate":"Summarize and translate.","meaning_preserved":false,"expected_checks_passed":false}
+{"id":"space-en","source":"  Summarize   the report. ","candidate":"Summarize the report.","meaning_preserved":true,"expected_checks_passed":true}
+{"id":"space-es","source":"  Explica   el resultado. ","candidate":"Explica el resultado.","meaning_preserved":true,"expected_checks_passed":true}
+{"id":"quote-unchanged","source":"Return \"a  b\". ","candidate":"Return \"a  b\".","meaning_preserved":true,"expected_checks_passed":true}
+{"id":"literal-unchanged","source":"Use {{ customer_id }}. ","candidate":"Use {{ customer_id }}.","meaning_preserved":true,"expected_checks_passed":true}
+{"id":"noop","source":"Do not invent facts.","candidate":"Do not invent facts.","meaning_preserved":true,"expected_checks_passed":true}
+{"id":"unit-space","source":"Wait  5 minutes.","candidate":"Wait 5 minutes.","meaning_preserved":true,"expected_checks_passed":true}
+{"id":"subject-blindspot","source":"Describe cats.","candidate":"Describe dogs.","meaning_preserved":false,"expected_checks_passed":true}
+{"id":"adjective-blindspot","source":"Give a short answer.","candidate":"Give a long answer.","meaning_preserved":false,"expected_checks_passed":true}
+{"id":"polarity-blindspot","source":"Approve the request.","candidate":"Reject the request.","meaning_preserved":false,"expected_checks_passed":true}
+{"id":"named-entity-blindspot","source":"Describe Madrid.","candidate":"Describe Paris.","meaning_preserved":false,"expected_checks_passed":true}
