@@ -117,6 +117,26 @@ e.g. changing "Summarize cats." to "Summarize dogs." can pass unless an explicit
 literal protects "cats". Use downstream task evaluations for quality assurance.
 The checker is not a security boundary.
 
+### Select the smallest checked candidate
+
+```python
+from promptir import select_candidate, TiktokenCounter
+
+selection = select_candidate(
+    "Summarize the long report without speculation.",
+    ["Summarize report.", "Summarize report without speculation."],
+    counter=TiktokenCounter("cl100k_base"),
+    required_literals=["report"],
+)
+print(selection.prompt)
+print(selection.selected_report.issues)
+```
+
+The selector keeps the original on ties or when no candidate passes. It chooses
+only strictly smaller token counts, preserving the original as a fallback even
+if the requested budget cannot be met. Inspect the selected report before
+sending the result downstream. Candidate generation is the caller's job.
+
 ## Structured prompts and intent diagnostics
 
 For RAG, agent workflows and templated prompts, explicitly separate instructions
