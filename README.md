@@ -82,6 +82,87 @@ printf 'Summarize without speculation.' | promptir analyze
 
 The versioned analysis contains exact source slices, Unicode code-point offsets, rule identifiers and partial coverage. Cues can overlap and may occur inside quotations or context rather than actionable instructions. Missing evidence does not establish safety. Analysis does not call an LLM or rewrite input. The original source analysis is available on `result.ir.analysis`.
 
+## Check a candidate from another optimizer
+
+PromptIR can also check an externally generated candidate without rewriting it or
+calling a model. Use explicit literals for application-specific invariants:
+
+```python
+from promptir import check_candidate
+
+report = check_candidate(
+    "Summarize the report for ACME without speculation.",
+    "Summarize the report for ACME.",
+    required_literals=["ACME"],
+)
+assert not report.checks_passed
+print(report.issues)
+```
+
+The checker rejects empty candidates, changed ordered linguistic evidence, and
+changed occurrence counts of required case-sensitive substrings. With an explicit
+token counter, it also rejects token growth; an optional absolute budget requires
+a counter. Required literals must be nonempty and present in the source.
+Counts are non-overlapping; literal ordering and meaning are not checked.
+
+```sh
+promptir check original.txt candidate.txt --require ACME
+promptir check original.txt candidate.txt --encoding cl100k_base --max-tokens 500
+```
+
+The CLI emits a JSON report. Exit codes: 0 = checks passed, 1 = checks failed,
+2 = invalid configuration or input error. Without a tokenizer, token counts
+are unknown. **Passing these checks does not prove semantic equivalence**:
+e.g. changing "Summarize cats." to "Summarize dogs." can pass unless an explicit
+literal protects "cats". Use downstream task evaluations for quality assurance.
+The checker is not a security boundary.
+
+### Select the smallest checked candidate
+
+```python
+from promptir import select_candidate, TiktokenCounter
+
+selection = select_candidate(
+    "Summarize the long report without speculation.",
+    ["Summarize report.", "Summarize report without speculation."],
+    counter=TiktokenCounter("cl100k_base"),
+    required_literals=["report"],
+)
+print(selection.prompt)
+print(selection.selected_report.issues)
+```
+
+The selector keeps the original on ties or when no candidate passes. It chooses
+only strictly smaller token counts, preserving the original as a fallback even
+if the requested budget cannot be met. Inspect the selected report before
+sending the result downstream. Candidate generation is the caller's job.
+
+## Structured prompts and intent diagnostics
+
+For RAG, agent workflows and templated prompts, explicitly separate instructions
+from opaque data. The compiler preserves data segments byte-for-byte at the
+UTF-8 text level and retains segment order and boundaries.
+
+```python
+from promptir import Segment, compile_segments, inspect_intent
+
+result = compile_segments([
+    Segment("instruction", "  Summarize   the report. "),
+    Segment("data", "Raw  report\n  with indentation."),
+])
+assert result.output[0].text == "Summarize the report."
+assert result.output[1].text == "Raw  report\n  with indentation."
+
+intent = inspect_intent("Write at least 100 words and at most 50 words.")
+assert intent.possible_word_count_conflict
+```
+
+The caller controls message roles, separators and serialization. Do not infer
+chat token counts by adding per-segment counts. Segment labels are not a
+prompt-injection defense. Word-bound diagnostics are source-grounded warnings:
+different deliverables may legitimately have different word limits. Quotation,
+scope and conditional instructions are not resolved.
+
 ## Design
 
 1. Preserve original text in an immutable IR.
