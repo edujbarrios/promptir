@@ -7,13 +7,16 @@ import tempfile
 import venv
 from pathlib import Path
 
+import tomli
+
 SMOKE = """
+import sys
 from importlib.metadata import version
 from importlib.resources import files
 from promptir import Compiler, check_candidate, build_project, init_project
 from pathlib import Path
 
-assert version("promptir") == "0.1.0a3"
+assert version("promptir") == sys.argv[1]
 assert files("promptir").joinpath("py.typed").is_file()
 assert Compiler().compile("  Summarize   this. ").prompt == "Summarize this."
 assert not check_candidate("Wait 10 minutes.", "Wait 10 seconds.").checks_passed
@@ -24,6 +27,7 @@ assert build_project().passed
 
 
 def main():
+    expected = tomli.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     artifacts = sorted(Path("dist").resolve().glob("*.whl"))
     artifacts += sorted(Path("dist").resolve().glob("*.tar.gz"))
     if len(artifacts) != 2:
@@ -41,7 +45,7 @@ def main():
             for args in (
                 [python, "-m", "pip", "install", str(artifact)],
                 [python, "-m", "pip", "check"],
-                [python, "-I", "-c", SMOKE],
+                [python, "-I", "-c", SMOKE, expected],
                 [cli, "--version"],
                 [cli, "doctor"],
             ):

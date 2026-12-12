@@ -14,9 +14,7 @@ Current candidate: **0.1.0a3**, an alpha, not a stable semantic optimizer.
    to main; require reviewer approval where supported.
 4. On GitHub Actions, manually run Release readiness from main, target
    `testpypi`, exact version `0.1.0a3`. Verify upload and install in a clean venv
-   using `pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ promptir==0.1.0a3`.
-   Prefer downloading the exact candidate wheel from TestPyPI and installing
-   dependencies from PyPI separately to avoid mixed-index ambiguity.
+   by downloading the exact candidate wheel from TestPyPI with `pip download --no-deps --index-url https://test.pypi.org/simple/ promptir==0.1.0a3` and then installing that local wheel using the normal PyPI index for dependencies. Do not mix the indexes.
 5. After reviewing the tested candidate, manually dispatch target `pypi`
    with the exact version. Never overwrite an existing version. Verify the
    published artifact and install `pip install promptir==0.1.0a3`.

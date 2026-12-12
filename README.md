@@ -115,6 +115,7 @@ not resolved. The caller controls message serialization and roles.
 promptir --version
 promptir doctor
 promptir compile prompt.txt --mode language --stats
+promptir compile prompt.txt --require ACME
 promptir analyze prompt.txt
 promptir intent prompt.txt
 promptir check original.txt candidate.txt --require ACME

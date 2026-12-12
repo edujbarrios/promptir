@@ -1,3 +1,6 @@
+import subprocess
+import sys
+
 import pytest
 
 from promptir import Compiler, check_candidate
@@ -44,3 +47,22 @@ def test_literal_configuration_error() -> None:
 
 def test_literal_checks_do_not_prove_semantics() -> None:
     assert check_candidate("Describe cats.", "Describe dogs.").checks_passed
+
+
+def test_cli_preserves_literal() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "promptir", "compile", "--mode", "experimental",
+         "--require", "Please"],
+        input=b"Please, summarize this.", capture_output=True, check=True,
+    )
+    assert result.stdout == b"Please, summarize this."
+
+
+def test_invalid_boolean_budget() -> None:
+    class Counter:
+        name = "test"
+        def count(self, text: str) -> int:
+            return len(text.split())
+
+    with pytest.raises(ValueError):
+        check_candidate("a", "a", counter=Counter(), max_tokens=True)
