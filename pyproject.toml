@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "promptir"
-version = "0.1.0.dev0"
+version = "0.1.0a2"
 description = "Local-first compiler infrastructure for natural-language prompts"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{name = "Eduardo J. Barrios"}]
-dependencies = []
+dependencies = ["tomli>=2,<3; python_version < '3.11'"]
 keywords = ["llm", "compiler", "prompt", "nlp", "tokenization"]
 classifiers = ["Development Status :: 2 - Pre-Alpha", "Programming Language :: Python :: 3", "Typing :: Typed"]
 
