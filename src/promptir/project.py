@@ -12,7 +12,6 @@ from .ir import CompilationResult
 from .tokenization import TiktokenCounter
 from .validation import CandidateReport, check_candidate
 
-
 _TEMPLATE = """# PromptIR project
 version = 1
 mode = "conservative"
