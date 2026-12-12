@@ -117,6 +117,32 @@ e.g. changing "Summarize cats." to "Summarize dogs." can pass unless an explicit
 literal protects "cats". Use downstream task evaluations for quality assurance.
 The checker is not a security boundary.
 
+## Structured prompts and intent diagnostics
+
+For RAG, agent workflows and templated prompts, explicitly separate instructions
+from opaque data. The compiler preserves data segments byte-for-byte at the
+UTF-8 text level and retains segment order and boundaries.
+
+```python
+from promptir import Segment, compile_segments, inspect_intent
+
+result = compile_segments([
+    Segment("instruction", "  Summarize   the report. "),
+    Segment("data", "Raw  report\n  with indentation."),
+])
+assert result.output[0].text == "Summarize the report."
+assert result.output[1].text == "Raw  report\n  with indentation."
+
+intent = inspect_intent("Write at least 100 words and at most 50 words.")
+assert intent.possible_word_count_conflict
+```
+
+The caller controls message roles, separators and serialization. Do not infer
+chat token counts by adding per-segment counts. Segment labels are not a
+prompt-injection defense. Word-bound diagnostics are source-grounded warnings:
+different deliverables may legitimately have different word limits. Quotation,
+scope and conditional instructions are not resolved.
+
 ## Design
 
 1. Preserve original text in an immutable IR.
