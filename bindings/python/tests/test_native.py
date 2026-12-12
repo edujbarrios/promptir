@@ -2,9 +2,9 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 
+import promptir_native
 import pytest
 
-import promptir_native
 from promptir import Compiler, TiktokenCounter, check_candidate
 
 
