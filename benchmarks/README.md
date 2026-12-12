@@ -34,3 +34,7 @@ This generated matrix is not a representative sample of real-world traffic,
 a held-out semantic evaluation or a downstream model benchmark. Its
 combinatorial variants are correlated and should not be treated as 1,000
 independent measurements of semantic quality.
+
+## Native Rust conformance
+
+`cargo test --all-features` runs the native 1,000-case matrix in all three modes. `cargo test --no-default-features` repeats the native suite without BPE. The Python reference comparison (`python benchmarks/compare_native.py target/debug/promptir`) compares output bytes, JSON diagnostics, Unicode spans and token counts on representative cases. These are regression and compatibility checks, not evidence that Rust is faster or that a model preserves intent.

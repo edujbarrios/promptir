@@ -1,5 +1,9 @@
 # Architecture
 
+## Native implementation
+
+The primary Rust crate lives in `src/*.rs`. `compiler` owns the pass pipeline; `semantic` owns evidence extraction; `validation` checks and ranks external candidates; `structured` preserves explicitly labeled data segments; `intent` reports advisory conflicts; `tokenization` defines a pluggable token-count interface and optional BPE implementation. The CLI lives in `src/main.rs`. The Python implementation in `src/promptir/` is retained as a conformance reference. Rust offsets are Unicode scalar indices, not byte offsets. Unicode regex tables can differ between runtimes; the existing corpus is not exhaustive.
+
 ## Invariants
 
 - The original source is immutable and always recoverable in the Python result.
@@ -19,7 +23,7 @@ The frontend uses an intentionally restrictive prose whitelist and literal-keywo
 
 ## Future boundaries
 
-Keep provider adapters and model-backed analysis optional. A native Rust core should be introduced only after profiling and with cross-language conformance fixtures, an explicit serialization schema, and stable Python/CLI contracts. No remote service or hosted dependency is required for the baseline.
+Keep provider adapters and model-backed analysis optional. The Rust core now has cross-language conformance checks. Profiling on representative workloads, a stable serialization contract, and a compatible Python binding remain future work. No remote service or hosted dependency is required for the baseline.
 
 ## Stability
 

@@ -14,7 +14,8 @@ The project prioritizes semantic fidelity, clarity, then compression.
 - [ ] Implement contextual spelling correction, instruction segmentation and semantic redundancy detection.
 - [ ] Evaluate local small-model rewriting, net cost, latency and semantic retention.
 - [ ] Compare against no-op, normalization and external compression baselines.
-- [ ] Decide native Rust scope based on profiling; add conformance tests.
+- [x] Port the current compiler, analysis, candidate checks, segmentation, intent diagnostics and CLI to Rust; add native and cross-language conformance tests.
+- [ ] Profile native vs Python on representative workloads; stabilize Rust API, evaluate Python bindings and retire duplicate implementation only after compatibility validation.
 - [ ] Establish package naming, releases, compatibility policy and contributor governance.
 
 Milestones are design goals, not delivery promises. No performance claim is accepted without reproducible evidence.
