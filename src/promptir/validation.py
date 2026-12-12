@@ -49,7 +49,7 @@ def check_candidate(
     """
     if isinstance(required_literals, str):
         raise ValueError("required_literals must be a sequence of strings, not a string")
-    if max_tokens is not None and (max_tokens < 0 or counter is None):
+    if max_tokens is not None and (type(max_tokens) is not int or max_tokens < 0 or counter is None):
         raise ValueError("max_tokens must be non-negative and requires a token counter")
 
     issues: list[CandidateIssue] = []
@@ -61,7 +61,7 @@ def check_candidate(
         ))
 
     for index, literal in enumerate(required_literals):
-        if not literal or literal not in source:
+        if not isinstance(literal, str) or not literal or literal not in source:
             raise ValueError(f"Required literal at index {index} is empty or absent from source")
         before = source.count(literal)
         after = candidate.count(literal)

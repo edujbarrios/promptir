@@ -1,6 +1,6 @@
 # Roadmap
 
-PromptIR is pre-alpha and Python-first. Keep one implementation and use
+PromptIR is alpha-stage and Python-first. Keep one implementation and use
 editable pip installation while the API evolves.
 
 ## Implemented
@@ -24,4 +24,4 @@ editable pip installation while the API evolves.
 
 Native Rust and binding experiments are archived in Git history. Do not
 maintain separate language implementations unless a future decision explicitly
-changes project scope. No current PyPI publication is planned.
+changes project scope. First alpha publication is planned after registry ownership, Trusted Publisher setup and a TestPyPI rehearsal. See [release checklist](docs/release.md).

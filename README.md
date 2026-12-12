@@ -7,7 +7,7 @@ records accepted and rejected edits, and exposes source-grounded linguistic
 evidence. It is an auditable component for applications, agents and RAG
 pipelines, not a model or a guarantee of semantic equivalence.
 
-Status: **pre-alpha**. Python 3.10+; no Rust, Cargo, native extension build,
+Status: **alpha release candidate (0.1.0a3)**. Python 3.10+; no Rust, Cargo, native extension build,
 model API, or external runtime service is required by PromptIR itself.
 
 ## Install
@@ -29,7 +29,7 @@ python -m pip install -e ".[tokens]"
 
 The token extra uses tiktoken, which may fetch encoding tables on first use
 if they are not cached. It never sends prompts to a model. The project is
-not published to PyPI; use the repository installation above.
+not published to PyPI; use the repository installation above. See [release checklist](docs/release.md).
 
 ## Python API
 
@@ -53,7 +53,8 @@ Experimental mode additionally removes a limited set of polite prefixes;
 language mode opts into a small bilingual typo lexicon and adjacent function
 word cleanup. Unsupported syntax and likely formatting requirements are
 protected. All modes preserve the original source and record accepted and
-rejected edits. Custom passes can be supplied through `Compiler(passes=...)`.
+rejected edits. Use `Compiler(required_literals=["ACME"])` to protect exact
+literal counts at every optimization pass. Custom passes can be supplied through `Compiler(passes=...)`.
 
 ### Check and select candidates
 
@@ -79,6 +80,9 @@ print(selection.prompt)
 print(selection.selected_report.issues)
 ```
 
+The validator detects changes to template variables, quoted values, email
+addresses, uppercase identifiers, units, comparisons and conditional cues,
+in addition to existing evidence. The checks are deliberately incomplete.
 The validator checks ordered lexical evidence, exact literal occurrence
 counts, empty candidates, token growth and optional absolute budgets.
 Selection prefers the smallest passing candidate and preserves the source on

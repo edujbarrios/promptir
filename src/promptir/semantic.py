@@ -36,7 +36,8 @@ _RULES: tuple[tuple[EvidenceKind, str, re.Pattern[str]], ...] = (
         r"no more than|no less than|do not|never|avoid|require|should not|should|"
         r"unless|except|if|otherwise|before|after|instead of|"
         r"debe(?:n)?|solo|s[oó]lo|solamente|exactamente|al menos|como m[aá]ximo|"
-        r"sin|no m[aá]s de|evita|nunca|obligatorio)\b", re.I)),
+        r"sin|no m[aá]s de|no menos de|evita|nunca|obligatorio|"
+        r"salvo|excepto|a menos que|si|antes de|despu[eé]s de|en lugar de)\b", re.I)),
     ("negation", "negative-cue", re.compile(
         r"\b(?:do not|must not|cannot|can't|don't|never|not|no|nunca|jam[aá]s|sin)\b",
         re.I)),

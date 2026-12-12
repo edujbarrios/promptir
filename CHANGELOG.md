@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0a3
+
+- Extend lexical validation to template variables, quoted values, identifiers,
+  email addresses, units, numeric comparisons and conditional cues.
+- Protect caller-declared literals at each compilation pass, including projects.
+- Expand Python CI and add isolated wheel/sdist smoke tests and strict metadata checks.
+- Add manually triggered TestPyPI/PyPI Trusted Publishing workflow; no upload by default.
+
 ## 0.1.0a2
 
 - Return to a single Python implementation and editable pip installation.
