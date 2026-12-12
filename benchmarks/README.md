@@ -38,3 +38,7 @@ independent measurements of semantic quality.
 ## Native Rust conformance
 
 `cargo test --all-features` runs the native 1,000-case matrix in all three modes. `cargo test --no-default-features` repeats the native suite without BPE. The Python reference comparison (`python benchmarks/compare_native.py target/debug/promptir`) compares output bytes, JSON diagnostics, Unicode spans and token counts on representative cases. These are regression and compatibility checks, not evidence that Rust is faster or that a model preserves intent.
+
+## In-process native/Python performance
+
+Install both packages from source (`python -m pip install -e '.[tokens]'` and `python -m pip install ./bindings/python`). Run `python benchmarks/compare_performance.py --repeats 5` and optionally add `--encoding cl100k_base`. The harness checks output parity before timing and reports five repeated samples per mode, single native calls and native batch calls. This measures complete in-process result creation, including dictionary conversion, not raw Rust loop speed; initialization is excluded. Synthetic prompts are correlated, and hosted CI timings may fluctuate. No claim about end-to-end LLM latency, memory use or production savings follows from this microbenchmark.

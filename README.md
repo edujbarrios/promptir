@@ -108,6 +108,41 @@ Rust uses Unicode scalar offsets and regex Unicode tables; obscure Unicode
 boundary cases may differ from Python. The conformance corpus is not an
 exhaustive proof of equivalence.
 
+## Native Python bindings
+
+Python applications can call the Rust engine directly via the separately
+installable pre-alpha extension. There is no subprocess or duplicate engine:
+
+```sh
+python -m pip install ./bindings/python
+```
+
+```python
+from promptir_native import Compiler
+
+engine = Compiler(mode="language", encoding="cl100k_base")
+result = engine.compile("Explain teh teh strucutre.")
+print(result["prompt"])
+print(result["stats"]["tokens_saved"])
+
+results = engine.compile_many(["  Summarize   this. ", "Resume el documento."])
+report = engine.check_candidate(
+    "Summarize without speculation.", "Summarize."
+)
+assert not report["checks_passed"]
+```
+
+The extension returns dictionaries rather than the old Python dataclasses and
+is **not** a drop-in replacement for the reference package. It also exposes
+`analyze`, `inspect_intent`, `compile_segments` and `select_candidate`.
+The compiler stores the optional tokenizer, releases the GIL during native
+operations, and preserves batch order. Batch calls currently process items
+sequentially and collect all reports in memory. Build from source requires
+Rust and maturin (installed by pip); the package is not published to PyPI.
+
+`promptir_native` is separate from the retained `promptir` reference module.
+See [native binding tests](bindings/python/tests/test_native.py).
+
 ## Development
 
 ```sh
