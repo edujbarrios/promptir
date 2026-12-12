@@ -1,10 +1,10 @@
-use promptir::{analyze, check_candidate, inspect_intent, Compiler, Mode, TokenCounter};
+use promptir::{analyze, build_project, check_candidate, init_project, inspect_intent, select_candidate, Compiler, Mode, TokenCounter};
 use serde_json::json;
 use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const HELP: &str = "promptir compile [FILE|-] [--mode conservative|experimental|language] [--encoding NAME] [--stats]\npromptir analyze [FILE|-]\npromptir intent [FILE|-]\npromptir check SOURCE CANDIDATE [--require LITERAL] [--encoding NAME] [--max-tokens N]";
+const HELP: &str = "promptir compile [FILE|-] [--mode conservative|experimental|language] [--encoding NAME] [--stats]\npromptir analyze [FILE|-]\npromptir intent [FILE|-]\npromptir check SOURCE CANDIDATE [--require LITERAL] [--encoding NAME] [--max-tokens N]\npromptir select SOURCE CANDIDATE... --encoding NAME [--require LITERAL] [--max-tokens N]\npromptir init [PROJECT.toml]\npromptir build [PROJECT.toml]\npromptir doctor";
 
 fn input(path: &str) -> Result<String, String> {
     if path == "-" {
@@ -43,7 +43,32 @@ fn run(args: &[String]) -> Result<u8, String> {
         write(concat!("promptir ", env!("CARGO_PKG_VERSION"), "\n"))?;
         return Ok(0);
     }
-    if !matches!(command, "compile" | "analyze" | "intent" | "check") {
+    if command == "doctor" {
+        if args.len() != 1 { return Err("doctor takes no arguments".into()); }
+        let report = json!({
+            "version": env!("CARGO_PKG_VERSION"), "os": std::env::consts::OS,
+            "architecture": std::env::consts::ARCH, "tokens": cfg!(feature = "tokens"),
+            "project_schema": 1, "local_only": true,
+        });
+        write(&format!("{report}\n"))?;
+        return Ok(0);
+    }
+    if matches!(command, "init" | "build") {
+        if args.len() > 2 || args.get(1).is_some_and(|s| s.starts_with('-')) {
+            return Err("Expected at most one project configuration path".into());
+        }
+        let path = Path::new(args.get(1).map(String::as_str).unwrap_or("promptir.toml"));
+        if command == "init" {
+            init_project(path)?;
+            eprintln!("Created {}", path.display());
+            return Ok(0);
+        }
+        let report = build_project(path)?;
+        let output = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;
+        write(&format!("{output}\n"))?;
+        return Ok(if report.passed { 0 } else { 1 });
+    }
+    if !matches!(command, "compile" | "analyze" | "intent" | "check" | "select") {
         return Err(format!("Unknown command: {command}\n{HELP}"));
     }
     let mut files = Vec::new();
@@ -68,11 +93,11 @@ fn run(args: &[String]) -> Result<u8, String> {
                         _ => return Err("Unknown mode".into()),
                     };
                 }
-                "--encoding" if matches!(command, "compile" | "check") =>
+                "--encoding" if matches!(command, "compile" | "check" | "select") =>
                     encoding = Some(value(args, &mut index)?),
                 "--stats" if command == "compile" => stats = true,
-                "--require" if command == "check" => literals.push(value(args, &mut index)?),
-                "--max-tokens" if command == "check" => {
+                "--require" if matches!(command, "check" | "select") => literals.push(value(args, &mut index)?),
+                "--max-tokens" if matches!(command, "check" | "select") => {
                     max_tokens = Some(value(args, &mut index)?.parse::<usize>()
                         .map_err(|_| "max_tokens must be a non-negative integer".to_owned())?);
                 }
@@ -83,6 +108,24 @@ fn run(args: &[String]) -> Result<u8, String> {
         index += 1;
     }
     let counter = make_counter(encoding.as_deref())?;
+    if command == "select" {
+        if files.len() < 2 || files.iter().any(|f| f == "-") {
+            return Err("select requires a source and at least one candidate file".into());
+        }
+        let counter = counter.as_deref().ok_or("select requires --encoding")?;
+        let source = input(&files[0])?;
+        let candidates = files[1..].iter().map(|f| input(f)).collect::<Result<Vec<_>, _>>()?;
+        let choices: Vec<_> = candidates.iter().map(String::as_str).collect();
+        let required: Vec<_> = literals.iter().map(String::as_str).collect();
+        let selection = select_candidate(&source, &choices, counter, &required, max_tokens)?;
+        let mut data = serde_json::to_value(&selection).map_err(|e| e.to_string())?;
+        data["selected_report"]["checks_passed"] = json!(selection.selected_report.checks_passed());
+        for (index, report) in selection.reports.iter().enumerate() {
+            data["reports"][index]["checks_passed"] = json!(report.checks_passed());
+        }
+        write(&format!("{data}\n"))?;
+        return Ok(if selection.selected_report.checks_passed() { 0 } else { 1 });
+    }
     if command == "check" {
         if files.len() != 2 || files.iter().any(|f| f == "-") {
             return Err("check requires two file paths".into());

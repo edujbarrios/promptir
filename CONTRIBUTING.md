@@ -3,11 +3,10 @@
 Create a branch and open a pull request. Discuss significant changes to IR, public API, semantics or dependencies in an issue before implementation.
 
 ```sh
-python -m pip install -e '.[dev,tokens]'
-python -m pytest
-ruff check .
-mypy
-python -m build
+cargo test --all-features
+cargo test --no-default-features
+cargo build --release
+cargo run --release --example benchmark
 ```
 
 Add regression tests for new passes, including negation, exact literals, multilingual inputs and unchanged outputs. Do not commit private prompts or credentials. Use synthetic or appropriately licensed evaluation data. Include failure cases and baseline comparisons in performance reports.

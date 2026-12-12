@@ -1,11 +1,18 @@
 # Changelog
 
-## Unreleased
+## Unreleased — 0.1.0-alpha.2
 
-- Initial lossless IR, conservative optimization pipeline, experimental polite-prefix pass, Python API and CLI.
-- Optional exact token accounting, diagnostics and regression test suite.
-- Architecture and evaluation protocol.
+- Retire the duplicate Python implementation and bindings from active development.
+- Add native project configuration, initialization, read-only build reports,
+  token and literal policy, and optional conflict enforcement.
+- Add standalone `doctor` and external candidate `select` commands.
+- Build portable executable ZIP archives and SHA-256 checksums in CI; configure
+  tag-triggered prerelease publishing.
+- Preserve native lexical and 1,000-case bilingual regression suites; add
+  project and CLI integration tests and a native benchmark.
 
-- Add versioned bilingual source-grounded evidence, `Compiler.analyze`, `promptir analyze`, and an ordered evidence-preservation gate.
+## 0.1.0-alpha.1 (development)
 
-- Add opt-in language mode, curated bilingual lexical corrections, adjacent function-word deduplication, and an initial synthetic regression corpus.
+- Rust compiler, CLI, optional BPE, bilingual analysis, candidate validation and
+  selection, structured segments, advisory intent checks and regression tests.
+- Earlier Python implementations and binding experiments are retained in Git history.

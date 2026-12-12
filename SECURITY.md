@@ -4,4 +4,4 @@ This project is pre-alpha and not a security boundary. Do not rely on it to sani
 
 Report vulnerabilities privately through GitHub private vulnerability reporting if enabled. If unavailable, open a minimal issue requesting a private contact channel without disclosing exploit details or secrets.
 
-PromptIR does not intentionally transmit prompts. Optional tokenization may download encoding assets. Custom passes execute arbitrary trusted Python code.
+PromptIR does not intentionally transmit prompts. The native tokenizer uses embedded encoding assets. Custom passes execute trusted Rust code and are not sandboxed. Project reports include source prompts and may contain private information. Project paths are checked against the canonical project root, but this is not a sandbox against concurrent hostile filesystem modification.
