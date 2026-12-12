@@ -8,7 +8,13 @@ from .passes import OptimizationPass
 from .semantic import Evidence, EvidenceKind, SemanticAnalysis
 from .structured import Segment, SegmentResult, StructuredResult, compile_segments
 from .tokenization import TiktokenCounter, TokenCounter
-from .validation import CandidateIssue, CandidateReport, check_candidate
+from .validation import (
+    CandidateIssue,
+    CandidateReport,
+    CandidateSelection,
+    check_candidate,
+    select_candidate,
+)
 
 __all__ = [
     "Compiler", "Mode", "CompilationResult", "Edit", "PromptIR", "Stats",
@@ -16,6 +22,7 @@ __all__ = [
     "Evidence", "EvidenceKind", "SemanticAnalysis",
     "CollapseRepeatedWords", "CorrectCommonTypos",
     "CandidateIssue", "CandidateReport", "check_candidate",
+    "CandidateSelection", "select_candidate",
     "IntentReport", "WordBound", "inspect_intent",
     "Segment", "SegmentResult", "StructuredResult", "compile_segments",
 ]
