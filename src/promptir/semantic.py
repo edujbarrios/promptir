@@ -33,15 +33,31 @@ _RULES: tuple[tuple[EvidenceKind, str, re.Pattern[str]], ...] = (
         r"investiga|investigar|implementa|describe|calcula|genera)\b", re.I)),
     ("constraint", "requirement-cue", re.compile(
         r"\b(?:must not|must|only|exactly|at least|at most|without|"
-        r"no more than|do not|never|avoid|require|"
+        r"no more than|no less than|do not|never|avoid|require|should not|should|"
+        r"unless|except|if|otherwise|before|after|instead of|"
         r"debe(?:n)?|solo|s[oó]lo|solamente|exactamente|al menos|como m[aá]ximo|"
-        r"sin|no m[aá]s de|evita|nunca|obligatorio)\b", re.I)),
+        r"sin|no m[aá]s de|no menos de|evita|nunca|obligatorio|"
+        r"salvo|excepto|a menos que|si|antes de|despu[eé]s de|en lugar de)\b", re.I)),
     ("negation", "negative-cue", re.compile(
         r"\b(?:do not|must not|cannot|can't|don't|never|not|no|nunca|jam[aá]s|sin)\b",
         re.I)),
     ("literal", "quoted-or-code", re.compile(
         r"\x60{3}[\s\S]*?\x60{3}|\x60[^\x60\r\n]+\x60|"
         r'"[^"\r\n]*"|“[^”]*”|«[^»]*»|https?://[^\s<>]+')),
+    ("literal", "template-variable", re.compile(
+        r"\{\{[^{}\r\n]+\}\}|\$\{[^{}\r\n]+\}|(?<!\{)\{[A-Za-z_][\w.]*\}(?!\})")),
+    ("literal", "single-quoted", re.compile(
+        r"(?<!\w)'[^'\r\n]+'(?!\w)|‘[^’\r\n]+’")),
+    ("literal", "email-or-identifier", re.compile(
+        r"(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b|"
+        r"\b[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)+\b")),
+    ("quantity", "unit-cue", re.compile(
+        r"(?<!\w)[+-]?\d+(?:[.,]\d+)*[ \t]*"
+        r"(?:ms|seconds?|minutes?|hours?|days?|bytes?|KB|MB|GB|TB|"
+        r"kg|mg|g|km|cm|mm|m|USD|EUR|GBP|segundos?|minutos?|horas?|d[ií]as?)\b",
+        re.I)),
+    ("quantity", "comparison-cue", re.compile(
+        r"(?:<=|>=|!=|==|≤|≥|<|>)\s*[+-]?\d+(?:[.,]\d+)*")),
     ("quantity", "numeric-cue", re.compile(
         r"(?<!\w)[+-]?\d+(?:[.,]\d+)*(?:\s?%)?(?!\w)")),
     ("ambiguity", "reference-cue", re.compile(

@@ -17,3 +17,12 @@ latency or savings follows from these benchmarks.
 
 The old Rust comparison was an experiment against a previous revision,
 retained in Git history but not a current performance claim.
+
+## Candidate validation corpus
+
+`python benchmarks/evaluate_candidates.py` checks 24 manually authored cases,
+including meaning-changing edits that the current lexical policy misses.
+The report distinguishes regression mismatches from known false accepts and
+false rejects against the author's example labels. A zero policy mismatch
+count does not mean semantic equivalence; the fixture is small and deliberately
+contains blind spots. No LLM output is evaluated.

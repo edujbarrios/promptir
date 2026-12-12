@@ -88,3 +88,13 @@ def test_batch_order() -> None:
     assert compiler.compile_many([]) == ()
     with pytest.raises(ValueError):
         compiler.compile_many("not a sequence")
+
+
+def test_project_protects_literal_during_compilation(tmp_path: Path) -> None:
+    config = write_config(tmp_path, 'version = 1\nmode = "experimental"\n'
+                          '[[prompts]]\npath = "prompt.txt"\nrequired_literals = ["Please"]\n')
+    source = "Please, summarize this."
+    (tmp_path / "prompt.txt").write_text(source, encoding="utf-8")
+    report = build_project(config)
+    assert report.passed
+    assert report.entries[0].compilation.prompt == source

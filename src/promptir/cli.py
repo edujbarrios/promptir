@@ -44,6 +44,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                              default="conservative")
     compile_cmd.add_argument("--encoding", help="Explicit tiktoken encoding")
     compile_cmd.add_argument("--stats", action="store_true")
+    compile_cmd.add_argument("--require", action="append", default=[], metavar="LITERAL")
     for command in ("analyze", "intent"):
         sub = commands.add_parser(command, help="Inspect source-grounded diagnostics as JSON")
         sub.add_argument("file", nargs="?", default="-")
@@ -114,7 +115,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             _json(asdict(inspect_intent(source)))
             return 0
         counter = TiktokenCounter(args.encoding) if args.encoding else None
-        result = Compiler(mode=args.mode, counter=counter).compile(source)
+        result = Compiler(mode=args.mode, counter=counter, required_literals=args.require).compile(source)
     except (OSError, UnicodeError, RuntimeError, ValueError) as exc:
         print(f"promptir: {exc}", file=sys.stderr)
         return 2

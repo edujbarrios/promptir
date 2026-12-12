@@ -86,7 +86,6 @@ def build_project(path: str | Path = "promptir.toml") -> ProjectReport:
     if not isinstance(prompts, list) or not prompts:
         raise ValueError("Project requires at least one prompt")
     counter = TiktokenCounter(encoding) if isinstance(encoding, str) else None
-    compiler = Compiler(mode=mode, counter=counter)
     entries: list[ProjectEntry] = []
     seen: set[Path] = set()
     for item in prompts:
@@ -112,6 +111,7 @@ def build_project(path: str | Path = "promptir.toml") -> ProjectReport:
         if not isinstance(literals, list) or any(not isinstance(s, str) for s in literals):
             raise ValueError("required_literals must be an array of strings")
         source = resolved.read_bytes().decode("utf-8")
+        compiler = Compiler(mode=mode, counter=counter, required_literals=cast(list[str], literals))
         compilation = compiler.compile(source)
         checks = check_candidate(
             source, compilation.prompt, required_literals=cast(list[str], literals),
