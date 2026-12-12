@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from promptir import check_candidate
+from promptir import check_candidate, select_candidate
 
 
 class WordCounter:
@@ -116,3 +116,41 @@ def test_cli_invalid_configuration(tmp_path: Path) -> None:
     )
     assert result.returncode == 2
     assert not result.stdout
+
+
+def test_select_lowest_token_checked_candidate() -> None:
+    result = select_candidate(
+        "Summarize the long report without speculation.",
+        [
+            "Summarize report.",
+            "Summarize the report without speculation.",
+            "Summarize report without speculation.",
+            "Summarize report without speculation.",
+        ],
+        counter=WordCounter(),
+        required_literals=["report"],
+    )
+    assert result.selected_index == 2
+    assert result.prompt == "Summarize report without speculation."
+    assert not result.reports[0].checks_passed
+    assert result.selected_report.checks_passed
+
+
+def test_select_preserves_source_on_equal_tokens() -> None:
+    result = select_candidate("Use XYZ.", ["Use XYZ!"], counter=WordCounter())
+    assert result.selected_index is None
+    assert result.prompt == "Use XYZ."
+
+
+def test_select_reports_infeasible_budget() -> None:
+    result = select_candidate("Use XYZ.", ["XYZ"], counter=WordCounter(),
+                              required_literals=["Use"], max_tokens=1)
+    assert result.selected_index is None
+    assert result.prompt == "Use XYZ."
+    assert not result.selected_report.checks_passed
+    assert "token_budget_exceeded" in {issue.code for issue in result.selected_report.issues}
+
+
+def test_select_empty_candidates_validates_configuration() -> None:
+    with pytest.raises(ValueError):
+        select_candidate("Original", [], counter=WordCounter(), required_literals=["missing"])
