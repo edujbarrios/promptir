@@ -4,6 +4,9 @@ The project prioritizes semantic fidelity, clarity, then compression.
 
 - [x] Lossless source IR, basic passes, conservative abstention and audit trail.
 - [x] Python API, CLI and optional tokenizer.
+- [x] Add external candidate checks, caller-protected literal counts and token budgets.
+- [x] Add caller-labeled instruction/data segments and advisory word-count conflict detection.
+- [x] Add a deterministic 1,000-case bilingual synthetic regression matrix to CI.
 - [ ] Establish multilingual evaluation corpus and reproducible downstream quality baselines.
 - [x] Add versioned source-grounded evidence with action, constraint, negation, literal, quantity and ambiguity cues.
 - [ ] Resolve cue scope, semantic relations, actual goals and constraints, and calibrated abstention.
