@@ -83,3 +83,48 @@ def check_candidate(
             issues.append(CandidateIssue("token_budget_exceeded", "Candidate exceeds token budget"))
 
     return CandidateReport(tuple(issues), original_tokens, candidate_tokens, tokenizer)
+
+
+@dataclass(frozen=True)
+class CandidateSelection:
+    prompt: str
+    selected_index: int | None
+    selected_report: CandidateReport
+    reports: tuple[CandidateReport, ...]
+
+
+def select_candidate(
+    source: str,
+    candidates: Sequence[str],
+    *,
+    counter: TokenCounter,
+    required_literals: Sequence[str] = (),
+    max_tokens: int | None = None,
+) -> CandidateSelection:
+    """Choose the lowest-token candidate passing all observable checks.
+
+    Prefer the source on equal token counts, and the earliest candidate on
+    ties between strictly smaller candidates. If no candidate passes, return
+    the original even if it exceeds the budget: inspect selected_report.
+    No inference, semantic validation or provider-specific framing is done.
+    """
+    if isinstance(candidates, str):
+        raise ValueError("candidates must be a sequence of strings, not a string")
+    selected = source
+    selected_index: int | None = None
+    selected_report = check_candidate(
+        source, source, counter=counter, required_literals=required_literals, max_tokens=max_tokens,
+    )
+    reports: list[CandidateReport] = []
+    for index, candidate in enumerate(candidates):
+        report = check_candidate(
+            source, candidate, counter=counter,
+            required_literals=required_literals, max_tokens=max_tokens,
+        )
+        reports.append(report)
+        tokens = report.candidate_tokens
+        best_tokens = selected_report.candidate_tokens
+        if report.checks_passed and tokens is not None and best_tokens is not None:
+            if tokens < best_tokens:
+                selected, selected_index, selected_report = candidate, index, report
+    return CandidateSelection(selected, selected_index, selected_report, tuple(reports))
